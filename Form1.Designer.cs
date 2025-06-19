@@ -28,7 +28,30 @@
         /// </summary>
         private void InitializeComponent()
         {
+            pictureBox1 = new PictureBox();
+            LatLon = new Label();
+            ((System.ComponentModel.ISupportInitialize)pictureBox1).BeginInit();
             SuspendLayout();
+            // 
+            // pictureBox1
+            // 
+            pictureBox1.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            pictureBox1.Location = new Point(12, 33);
+            pictureBox1.Name = "pictureBox1";
+            pictureBox1.Size = new Size(776, 405);
+            pictureBox1.SizeMode = PictureBoxSizeMode.Zoom;
+            pictureBox1.TabIndex = 0;
+            pictureBox1.TabStop = false;
+            // 
+            // LatLon
+            // 
+            LatLon.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            LatLon.Location = new Point(12, 9);
+            LatLon.Name = "LatLon";
+            LatLon.Size = new Size(776, 15);
+            LatLon.TabIndex = 1;
+            LatLon.Text = "label1";
+            LatLon.TextAlign = ContentAlignment.TopCenter;
             // 
             // Form1
             // 
@@ -36,14 +59,21 @@
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(800, 450);
+            Controls.Add(LatLon);
+            Controls.Add(pictureBox1);
             DoubleBuffered = true;
             Name = "Form1";
             Text = "Form1";
+            WindowState = FormWindowState.Maximized;
             DragDrop += Form1_DragDrop;
             DragEnter += Form1_DragEnter;
+            ((System.ComponentModel.ISupportInitialize)pictureBox1).EndInit();
             ResumeLayout(false);
         }
 
         #endregion
+
+        private PictureBox pictureBox1;
+        private Label LatLon;
     }
 }
