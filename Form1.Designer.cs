@@ -30,28 +30,40 @@
         {
             pictureBox1 = new PictureBox();
             LatLon = new Label();
+            gotocameraLocationBTN = new Button();
             ((System.ComponentModel.ISupportInitialize)pictureBox1).BeginInit();
             SuspendLayout();
             // 
             // pictureBox1
             // 
             pictureBox1.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-            pictureBox1.Location = new Point(12, 33);
+            pictureBox1.Location = new Point(12, 64);
             pictureBox1.Name = "pictureBox1";
-            pictureBox1.Size = new Size(776, 405);
+            pictureBox1.Size = new Size(776, 374);
             pictureBox1.SizeMode = PictureBoxSizeMode.Zoom;
             pictureBox1.TabIndex = 0;
             pictureBox1.TabStop = false;
+            pictureBox1.LoadCompleted += pictureBox1_LoadCompleted;
             // 
             // LatLon
             // 
             LatLon.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-            LatLon.Location = new Point(12, 9);
+            LatLon.Location = new Point(12, 46);
             LatLon.Name = "LatLon";
             LatLon.Size = new Size(776, 15);
             LatLon.TabIndex = 1;
-            LatLon.Text = "label1";
+            LatLon.Text = "LatLon";
             LatLon.TextAlign = ContentAlignment.TopCenter;
+            // 
+            // gotocameraLocationBTN
+            // 
+            gotocameraLocationBTN.Location = new Point(17, 10);
+            gotocameraLocationBTN.Name = "gotocameraLocationBTN";
+            gotocameraLocationBTN.Size = new Size(75, 23);
+            gotocameraLocationBTN.TabIndex = 2;
+            gotocameraLocationBTN.Text = "button1";
+            gotocameraLocationBTN.UseVisualStyleBackColor = true;
+            gotocameraLocationBTN.Click += gotocameraLocationBTN_Click;
             // 
             // Form1
             // 
@@ -59,6 +71,7 @@
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(800, 450);
+            Controls.Add(gotocameraLocationBTN);
             Controls.Add(LatLon);
             Controls.Add(pictureBox1);
             DoubleBuffered = true;
@@ -75,5 +88,6 @@
 
         private PictureBox pictureBox1;
         private Label LatLon;
+        private Button gotocameraLocationBTN;
     }
 }
