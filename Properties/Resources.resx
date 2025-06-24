@@ -117,13 +117,17 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <assembly alias="System.Windows.Forms" name="System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" />
+  <data name="ERRORIMAGE" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\EXIF Orientations.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
   <data name="KMLFILETEMPLATE" xml:space="preserve">
     <value>&lt;?xml version="1.0" encoding="UTF-8"?&gt;
 &lt;kml xmlns="http://www.opengis.net/kml/2.2" xmlns:gx="http://www.google.com/kml/ext/2.2" xmlns:kml="http://www.opengis.net/kml/2.2" xmlns:atom="http://www.w3.org/2005/Atom"&gt;
 &lt;Placemark&gt;
 	&lt;name&gt;{ImgLat},{ImgLon}&lt;/name&gt;
 	&lt;Point&gt;
-		&lt;coordinates&gt;{ImgLon},{ImgLat},0&lt;/coordinates&gt;//
+		&lt;coordinates&gt;{ImgLon},{ImgLat},0&lt;/coordinates&gt;
 	&lt;/Point&gt;
 	&lt;atom:link rel="app" href="https://www.google.com/earth/about/versions/#earth-pro" title="Google Earth Pro 7.3.6.10201"&gt;&lt;/atom:link&gt;
 &lt;/Placemark&gt;

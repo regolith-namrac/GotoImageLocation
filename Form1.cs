@@ -1,8 +1,13 @@
 using System;
+using System.Buffers.Text;
+using System.ComponentModel;
 using System.ComponentModel.Design;
 using System.Diagnostics;
 using System.Diagnostics.Eventing.Reader;
+using System.DirectoryServices;
 using System.Drawing;
+using System.Drawing.Imaging;
+using System.Net;
 using System.Runtime.InteropServices;
 using System.Runtime.Serialization;
 using System.Security.Policy;
@@ -14,7 +19,11 @@ using MetadataExtractor.Formats.Exif;
 
 using Microsoft.VisualBasic.Devices;
 
+using static System.Net.Mime.MediaTypeNames;
+using static System.Net.WebRequestMethods;
 using static System.Windows.Forms.LinkLabel;
+
+using Image = System.Drawing.Image;
 /// <summary>
 /// https://exiftool.org/TagNames/EXIF.html#:~:text=0x0112,Orientation
 /// the names give the action needed to restore the image to the 'correct' orientation
@@ -36,20 +45,29 @@ namespace GotoImgLocation
     }
     public partial class Form1 : Form
     {
+        private static Stopwatch m_stopwatch = new Stopwatch();
+        private static HttpClient m_client = new HttpClient();
+        private static string m_tempFolder = Path.GetTempPath();
+
         private const string KMLTEMPPATHNAME = "GotoPlacemark.kml";
         private double ImgLat { get; set; }
         private double ImgLon { get; set; }
 
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)] 
+        public double? Cameraheading { get; private set; } = null;
+
         private static string[] urlcontainingdfs = new[]
         {
                 DataFormats.Text,
-                DataFormats.Html,//Fred could have the url of an image deep in the html, but theothers are the image url...
+               // DataFormats.Html,//Fred could have the url of an image deep in the html, but theothers are the image url...
                 DataFormats.OemText,
                 DataFormats.Tiff,
                 DataFormats.UnicodeText,
         };
         private string? WorkingImagefile = @"C:\Users\geno\OneDrive\Desktop\Sandia mountains\20250531_113047.jpg";
         private MetadataExtractor.Directory? GPSdir = null;
+        private COMPASSNEEDLE? CompassNeedle= null;
+
         public Form1()
         {
             InitializeComponent();
@@ -63,17 +81,42 @@ namespace GotoImgLocation
             if (e.Data == null)
                 return;
 
-            //foreach (var df in urlcontainingdfs)
+            //string[] dfs = 
+            //new string[]
             //{
-            //    string? data = e.Data.GetData(df, autoConvert:true)?.ToString();
-            //    if(data!= null && !data.Contains("MemoryStream"))
-            //    Debug.WriteLine($"DragDrp saw some {df} of {data}");
+            //    DataFormats.Text,
+            //    DataFormats.Serializable,
+            //    DataFormats.StringFormat,
+            //    DataFormats.CommaSeparatedValue,
+            //    DataFormats.Rtf,
+            //    DataFormats.Html,
+            //    DataFormats.Locale,
+            //    DataFormats.FileDrop,
+            //    DataFormats.WaveAudio,
+            //    DataFormats.Riff,
+            //    DataFormats.PenData,
+            //    DataFormats.OemText,
+            //    DataFormats.Tiff,
+            //    DataFormats.Dif,
+            //    DataFormats.SymbolicLink,
+            //    DataFormats.MetafilePict,
+            //    DataFormats.EnhancedMetafile,
+            //    DataFormats.Bitmap,
+            //    DataFormats.Dib,
+            //    DataFormats.UnicodeText,
+            //    DataFormats.Palette,
+            //}; 
+            //foreach (var df in dfs)
+            //{
+            //    string? data = e.Data.GetData(df, autoConvert: true)?.ToString();
+            //    if (data != null)// && !data.Contains("MemoryStream"))
+            //        Debug.WriteLine($"DragDrp saw some {df} of {data}");
             //}
 
             bool usablefiletype = false;
 #pragma warning disable CS8602 // Dereference of a possibly null reference.
             bool isaFile = e.Data.GetDataPresent(DataFormats.FileDrop);
-            bool isAnImageURL = e.Data.GetDataPresent(urlcontainingdfs);
+            bool isWebPageImage = e.Data.GetDataPresent(DataFormats.Html);
 #pragma warning restore CS8602 // Dereference of a possibly null reference.
             if (isaFile)
             {
@@ -91,16 +134,28 @@ namespace GotoImgLocation
                     }
                 }
             }
-            else if (isAnImageURL)
+            else if (isWebPageImage)
             {
-                string? ImgURL = e.Data.GetData(DataFormats.Text)?.ToString();
-                if (!String.IsNullOrEmpty(ImgURL))
+                string? html = e.Data.GetData(DataFormats.Html)?.ToString();
+                if (html != null)
                 {
-                    e.Effect = DragDropEffects.All;
+                    (string ImgURL, string ImgDescription) = ParseHTML(html);
+                    if (!String.IsNullOrEmpty(ImgURL))
+                    {
+                        e.Effect = DragDropEffects.All;
+                    }
                 }
             }
             if (usablefiletype)
                 e.Effect = DragDropEffects.All;
+        }
+
+        private (string ImgURL, string ImgDescription) ParseHTML(string html)
+        {
+            string ImgURL = UTILITIES.GetImgUrl(html);
+            string ImgDescription = UTILITIES.GetDescriptionFor(html);
+
+            return (ImgURL, ImgDescription);
         }
 
         private void Form1_DragDrop(object? sender = null, DragEventArgs? e = null)
@@ -110,6 +165,9 @@ namespace GotoImgLocation
 #pragma warning disable CS8602 // Dereference of a possibly null reference.
             bool isaFile = (files != null && files.Length > 0);
             bool isAnImageURL = e.Data.GetDataPresent(urlcontainingdfs);
+            bool isbase64imgURL = isAnImageURL && IsBase64ImgURL(e.Data.GetData(DataFormats.Text).ToString());
+            if (isbase64imgURL)
+                isAnImageURL = false;
 #pragma warning restore CS8602 // Dereference of a possibly null reference.
 #pragma warning restore CS8602 // Dereference of a possibly null reference.
             if (isaFile)
@@ -123,6 +181,7 @@ namespace GotoImgLocation
             }
             else if (isAnImageURL)
             {
+                m_stopwatch.Start();
                 this.Cursor = Cursors.WaitCursor;
                 LatLon.Text = "";
 #pragma warning disable CS8602 // Dereference of a possibly null reference.
@@ -132,24 +191,71 @@ namespace GotoImgLocation
                 {
                     e.Effect = DragDropEffects.All;
                     pictureBox1.Image = null;
-                    pictureBox1.ImageLocation = ImgURL;
-                    Clipboard.SetText(ImgURL);
+                    pictureBox1.LoadAsync(ImgURL);
+#pragma warning disable CS8602 // Dereference of a possibly null reference.
+                    string thisfunctionname = System.Reflection.MethodBase.GetCurrentMethod().Name;
+#pragma warning restore CS8602 // Dereference of a possibly null reference.
+                    Debug.WriteLine($"{thisfunctionname} is waiting for Pictuebox1 to finish loading {ImgURL}");
                 }
             }
-            gotocameraLocationBTN.Enabled = !String.IsNullOrEmpty(LatLon.Text);
+            else if (isbase64imgURL)
+            {
+#pragma warning disable CS8602 // Dereference of a possibly null reference.
+                string? theb64url = e.Data.GetData(DataFormats.Text).ToString();
+#pragma warning restore CS8602 // Dereference of a possibly null reference.
+                BASE64IMAGE IMG = new BASE64IMAGE(theb64url);
+                Image decodedbase64 = IMG.ToImg(ImageFormat.Jpeg);
+                this.WorkingImagefile = UTILITIES.GetTempFileName(desiredextension: ".jpeg");
+                decodedbase64.Save(this.WorkingImagefile);
+                //pictureBox1.Image = decodedbase64;
+                ProcessImageFile(WorkingImagefile);
+            }
+                gotocameraLocationBTN.Enabled = !String.IsNullOrEmpty(LatLon.Text);
         }
+
+        private bool IsBase64ImgURL(string? v)
+        {
+            bool isbase64url = false;
+            if (!String.IsNullOrEmpty(v))
+            {
+                string domain = v.LeftOf(',');
+            //data: image / jpeg; base64
+                if (domain.StartsWith("data:image/") && domain.EndsWith("base64"))
+                    isbase64url = true;
+            }
+            return isbase64url;
+        }
+
         private void ProcessImageFile(string pathname)
         {
-            LatLon.Text = "";
-            IEnumerable <MetadataExtractor.Directory> dirs = ImageMetadataReader.ReadMetadata(pathname);
-            //var Allofthem = dirs.GettheNamedDirs(new string[] { "All" });
+            String prefix = "ImageURL: ";
+            if (ImgURL.Tag != null)
+#pragma warning disable CS8600 // Converting null literal or possible null value to non-nullable type.
+                prefix = ImgURL.Tag.ToString();
+#pragma warning restore CS8600 // Converting null literal or possible null value to non-nullable type.
+            ImgURL.Text = $"{prefix} {pathname}";
+
+            gotocameraLocationBTN.Enabled = false;
+            takenLBL.Text = LatLon.Text = "";
+            IEnumerable<MetadataExtractor.Directory> dirs = ImageMetadataReader.ReadMetadata(pathname);
+            var ExifIFD = dirs.GettheNamedDir("Exif SubIFD");
+#pragma warning disable CS8602 // Dereference of a possibly null reference.
+#pragma warning disable CS8604 // Possible null reference argument.
+            if (ExifIFD != null)
+            {
+                string datetaken = GetExifTakenDate(dir: ExifIFD);
+                takenLBL.Text = string.Format(takenLBL.Tag.ToString(), datetaken);
+            }
+            else
+                takenLBL.Text = string.Format(takenLBL.Tag.ToString(), "not available");
+#pragma warning restore CS8604 // Possible null reference argument.
+#pragma warning restore CS8602 // Dereference of a possibly null reference.
+
             this.GPSdir = dirs.GettheNamedDir("GPS");
             if (GPSdir != null)
             {
-                string? latlon = GetLatLon(GPSdir);
-                LatLon.Text = latlon;
-                string GMlink = GetGMLink((GpsDirectory)GPSdir);
-                gotocameraLocationBTN.Tag = GMlink;
+                if (TryGetgeoLocationGetGeoLocation((GpsDirectory)GPSdir))
+                    LatLon.Text = $"{ImgLon},{ImgLat}";
             }
             else
             {
@@ -167,14 +273,13 @@ namespace GotoImgLocation
                 {
                     Image img = Bitmap.FromFile(pathname);
                     img.RotateFlip(orientation);
-                    //switch (orientation)
-                    //{
-                    //    case EXIF_ORIENTATIONS.Rotate_90_CW://Right side, top (Rotate 90 CW)
-                    //        img.RotateFlip(RotateFlipType.Rotate90FlipNone);
-                    //        break;
-                    //}
-
                     pictureBox1.Image = img;
+
+                    ImgURL.Text = $"{prefix} {pathname}";
+                }
+                else
+                {
+                    pictureBox1.ImageLocation = pathname;
                 }
             }
             else
@@ -184,78 +289,108 @@ namespace GotoImgLocation
 
         }
 
-        private string GetGMLink(GpsDirectory gps, GMLAYERS layer = GMLAYERS.transit, GMBasemaps basemap = GMBasemaps.satellite, int zoom = 15, bool streetview = false)
+        private void FindAllStrings(IEnumerable<MetadataExtractor.Directory> dirs, string inoredirs = "JPEGGPSExif ThumbnailICC ProfileHuffmanXMP")
         {
-            string link = string.Empty;
-            string parameters = string.Empty;
-            gps.TryGetGeoLocation(out GeoLocation geoLocation);
-            ImgLat = geoLocation.Latitude;
-            ImgLon = geoLocation.Longitude;
-            if (!streetview)//https://developers.google.com/maps/documentation/urls/get-started#forming-the-map-url
+            string currentdirdirname = "";
+            foreach (MetadataExtractor.Directory dir in dirs)
             {
-                //Forming the map URL
-                parameters = $"&center={ImgLat}%20{ImgLon}&basemap={basemap}&zoom={zoom}&layer={layer}"; //&basemap=satellite&layer=transit
-                link = $"https://www.google.com/maps/@?api=1&map_action=map{parameters}";
-                Debug.WriteLine(link);
-            }
-            else
-            {
-                //Forming the Street View URL
-                //https://www.google.com/maps/@?api=1&map_action=pano&parameters
+                if (inoredirs.Contains(dir.Name))
+                    continue;
+                if (dir.Name != currentdirdirname)
+                    Debug.WriteLine($"{Environment.NewLine}{dir.Name}::");
 
+                foreach (Tag tag in dir.Tags)
+                {
+                    string[]? strings = dir.GetStringArray(tag.Type);
+                    if (strings != null)
+                    {
+                        foreach (string @string in strings)
+                        {
+                            Debug.WriteLine($"\t{tag.Name}(0X{tag.Type:X4}) = '{@string}'");
+                        }
+                    }
+                }
             }
-            return link;
         }
 
-        private string? GetLatLon(MetadataExtractor.Directory? dir)
+        private string GetExifTakenDate(MetadataExtractor.Directory? dir)
         {
-            string? latlon = null;
-            string LatRef = "", LonRef = "", AltRef = "", Latitude = "", Longitude = "", Altitude = "";
-            if (dir?.Name == "GPS" && dir.TagCount >= 6)
+            string datetaken = "";
+            if (dir != null)
             {
-                List<Tag> Tags = new List<Tag>(dir.Tags);
-                LatRef = GetDescriptionFor(Tags, tagname: "GPS Latitude Ref");
-                Latitude = GetDescriptionFor(Tags, tagname: "GPS Latitude");
-                LonRef = GetDescriptionFor(Tags, tagname: "GPS Longitude Ref");
-                Longitude = GetDescriptionFor(Tags, tagname: "GPS Longitude");
-                AltRef = GetDescriptionFor(Tags, tagname: "GPS Altitude Ref");
-                AltRef = GetDescriptionFor(Tags, tagname: "GPS Altitude Ref");
-                Altitude = GetDescriptionFor(Tags, tagname: "GPS Altitude");
+                DateTime dt = DateTime.Now;
+                if ((dir.TryGetDateTime(ExifDirectoryBase.TagDateTimeOriginal, out dt)))
+                {
+                    datetaken = dt.ToString();
+                }
             }
-            latlon = $"{Latitude}{LatRef}, {Longitude}{LonRef}, {Altitude} {AltRef}";
-            return latlon;
+            return datetaken;
         }
-        string GetDescriptionFor(List<Tag> tags, string tagname)
+
+        //private string GetExifTakenDate(IEnumerable<MetadataExtractor.Directory> dirs)
+        //{
+        //    foreach (var dir in dirs)
+        //    {
+        //        foreach( Tag tag in dir.Tags)
+        //        {
+        //        }
+        //    }
+        //    return "";
+        //}
+
+        private bool TryGetgeoLocationGetGeoLocation(GpsDirectory gps)
         {
-            string description = $"Nothing found fortagname:'{tagname}";
-            var tag = tags.Find(t => t.Name == tagname);
-            if (tag != null)
+            bool got = false;
+            if (gps.TryGetGeoLocation(out GeoLocation geolocation))
             {
-#pragma warning disable CS8600 // Converting null literal or possible null value to non-nullable type.
-                description = (string)tag.Description;
-#pragma warning restore CS8600 // Converting null literal or possible null value to non-nullable type.
+                ImgLat = geolocation.Latitude;
+                ImgLon = geolocation.Longitude;
+                got = true;
             }
-            else
+            if (gps.ContainsTag(GpsDirectory.TagImgDirectionRef) || gps.ContainsTag(GpsDirectory.TagImgDirection))
             {
+                gps.TryGetInt32(GpsDirectory.TagImgDirectionRef, out Int32 gpsdirectionref);
+                if (gps.TryGetDouble(GpsDirectory.TagImgDirection, out double cameraheading))
+                {
+                    this.Cameraheading = cameraheading;
+                }
             }
-#pragma warning disable CS8603 // Possible null reference return.
-            return description;
-#pragma warning restore CS8603 // Possible null reference return.
+            return got;
         }
+
 
         private void pictureBox1_LoadCompleted(object sender, System.ComponentModel.AsyncCompletedEventArgs e)
         {
-            this.Cursor = Cursors.Default;
+            if (m_stopwatch.IsRunning)
+            {
+                this.Cursor = Cursors.Default;
+                string tempimagefile = "tempimage.jpg";
+                pictureBox1.Image?.Save(tempimagefile, ImageFormat.Jpeg);
+                ProcessImageFile(tempimagefile);
+                m_stopwatch.Stop();
+                TimeSpan elapsed = m_stopwatch.Elapsed;
+                Debug.WriteLine($"Elapsed time: {elapsed.Milliseconds} ms");
+            }
         }
 
         private void gotocameraLocationBTN_Click(object sender, EventArgs e)
         {
             string kml = Properties.Resources.KMLFILETEMPLATE;// File.ReadAllText("klmlPlacemarktemplate.txt");      //
             kml = kml.Replace("{ImgLon}", ImgLon.ToString("G8")).Replace("{ImgLat}", ImgLat.ToString("G8"));
-            File.WriteAllText(KMLTEMPPATHNAME, kml);
-            Process.Start(KMLTEMPPATHNAME);
+            System.IO.File.WriteAllText(KMLTEMPPATHNAME, kml);
+            string fullkmlfile = Path.GetFullPath(KMLTEMPPATHNAME);
+            string GEEXE = @"C:\Program Files\Google\Google Earth Pro\client\googleearth.exe";
+            Process.Start(GEEXE, Path.GetFullPath(KMLTEMPPATHNAME));
         }
-     }
+
+        private void Form1_Paint(object sender, PaintEventArgs e)
+        {
+            if (Cameraheading.HasValue)
+            {
+                this.CompassNeedle?.Paint(g: e.Graphics, heading:Cameraheading.Value,color: Color.Red);
+            }
+        }
+    }
 
 }
 

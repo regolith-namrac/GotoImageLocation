@@ -19,6 +19,36 @@ namespace GotoImgLocation
 
     public static class EXTENSIONS
     {
+        #region STRING
+        internal static string Left(this string self, int numchars)
+        {
+            string ret = self.Substring(0, numchars);
+            return ret;
+        }
+        internal static string LeftOf(this string self, char target)
+        {
+            string ret = self.Trim();
+            int pos = self.IndexOf(target);
+            if (pos > 0)
+            {
+                ret = self.Left(pos);
+            }
+
+            return ret;
+        }
+        internal static string RightOf(this string self, char target)
+        {
+            string ret = self;
+            int pos = self.IndexOf(target);
+            if (pos >= 0)
+//#pragma warning disable IDE0057 // Use range operator
+                ret = ret.Substring(++pos);
+//#pragma warning restore IDE0057 // Use range operator
+
+            return ret;
+        }
+        #endregion STRING
+
         public static bool GetDataPresent(this IDataObject? self, string[] formats)
         {
             bool present = false;

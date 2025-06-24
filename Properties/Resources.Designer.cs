@@ -61,12 +61,22 @@ namespace GotoImgLocation.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
+        internal static System.Drawing.Bitmap ERRORIMAGE {
+            get {
+                object obj = ResourceManager.GetObject("ERRORIMAGE", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to &lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;
         ///&lt;kml xmlns=&quot;http://www.opengis.net/kml/2.2&quot; xmlns:gx=&quot;http://www.google.com/kml/ext/2.2&quot; xmlns:kml=&quot;http://www.opengis.net/kml/2.2&quot; xmlns:atom=&quot;http://www.w3.org/2005/Atom&quot;&gt;
         ///&lt;Placemark&gt;
         ///	&lt;name&gt;{ImgLat},{ImgLon}&lt;/name&gt;
         ///	&lt;Point&gt;
-        ///		&lt;coordinates&gt;{ImgLon},{ImgLat},0&lt;/coordinates&gt;//
+        ///		&lt;coordinates&gt;{ImgLon},{ImgLat},0&lt;/coordinates&gt;
         ///	&lt;/Point&gt;
         ///	&lt;atom:link rel=&quot;app&quot; href=&quot;https://www.google.com/earth/about/versions/#earth-pro&quot; title=&quot;Google Earth Pro 7.3.6.10201&quot;&gt;&lt;/atom:link&gt;
         ///&lt;/Placemark&gt;
