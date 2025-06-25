@@ -87,5 +87,30 @@ namespace GotoImgLocation.Properties {
                 return ResourceManager.GetString("KMLFILETEMPLATE", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to &lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;
+        ///&lt;kml xmlns=&quot;http://www.opengis.net/kml/2.2&quot; xmlns:gx=&quot;http://www.google.com/kml/ext/2.2&quot; xmlns:kml=&quot;http://www.opengis.net/kml/2.2&quot; xmlns:atom=&quot;http://www.w3.org/2005/Atom&quot;&gt;
+        ///&lt;Document&gt;
+        ///	&lt;name&gt;{kmldocumentName}&lt;/name&gt;
+        ///	&lt;Style id=&quot;default&quot;&gt;
+        ///		&lt;LabelStyle&gt;
+        ///			&lt;color&gt;ff1303ff&lt;/color&gt;
+        ///		&lt;/LabelStyle&gt;
+        ///		&lt;LineStyle&gt;
+        ///			&lt;color&gt;ff00ffff&lt;/color&gt;
+        ///			&lt;width&gt;5&lt;/width&gt;
+        ///		&lt;/LineStyle&gt;
+        ///	&lt;/Style&gt;
+        ///	&lt;StyleMap id=&quot;default0&quot;&gt;
+        ///		&lt;Pair&gt;
+        ///			&lt;key&gt;normal&lt;/key&gt;
+        ///			&lt;styleUrl&gt;#defa [rest of string was truncated]&quot;;.
+        /// </summary>
+        internal static string kmlPlacemarktemplate {
+            get {
+                return ResourceManager.GetString("kmlPlacemarktemplate", resourceCulture);
+            }
+        }
     }
 }

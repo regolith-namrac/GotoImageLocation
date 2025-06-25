@@ -1,0 +1,21 @@
+﻿<?xml version='1.0' encoding='utf-8'?>
+<SettingsFile xmlns="http://schemas.microsoft.com/VisualStudio/2004/01/settings" CurrentProfile="(Default)" GeneratedClassNamespace="GotoImgLocation.Properties" GeneratedClassName="Settings">
+  <Profiles />
+  <Settings>
+    <Setting Name="KMLDOCUMENTNAME" Type="System.String" Scope="User">
+      <Value Profile="(Default)">YourCameraLocation</Value>
+    </Setting>
+    <Setting Name="LINETOGROUNDCOLOR" Type="System.String" Scope="User">
+      <Value Profile="(Default)">ff00ffff00</Value>
+    </Setting>
+    <Setting Name="LINETOGROUNDWIDTH" Type="System.Decimal" Scope="User">
+      <Value Profile="(Default)">5</Value>
+    </Setting>
+    <Setting Name="ICONHEIGHTAGL" Type="System.Decimal" Scope="User">
+      <Value Profile="(Default)">57</Value>
+    </Setting>
+    <Setting Name="LABLEHTMLCOLOR" Type="System.String" Scope="User">
+      <Value Profile="(Default)">FFFF0000</Value>
+    </Setting>
+  </Settings>
+</SettingsFile>

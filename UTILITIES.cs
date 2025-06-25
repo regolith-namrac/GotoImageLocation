@@ -78,5 +78,11 @@ namespace GotoImgLocation
             return attr;
         }
 
+        internal static Color Fromhtmlcolor(string lhtmlcolor)
+        {
+            (int A, int R, int G, int B) = lhtmlcolor.GetARGBValues();
+            Color ret = Color.FromArgb(A, R, G, B);
+            return ret;
+        }
     }
 }

@@ -53,7 +53,7 @@ namespace GotoImgLocation
         private double ImgLat { get; set; }
         private double ImgLon { get; set; }
 
-        [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)] 
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
         public double? Cameraheading { get; private set; } = null;
 
         private static string[] urlcontainingdfs = new[]
@@ -66,7 +66,15 @@ namespace GotoImgLocation
         };
         private string? WorkingImagefile = @"C:\Users\geno\OneDrive\Desktop\Sandia mountains\20250531_113047.jpg";
         private MetadataExtractor.Directory? GPSdir = null;
-        private COMPASSNEEDLE? CompassNeedle= null;
+        private COMPASSNEEDLE? CompassNeedle = null;
+        #region vars used in KML generation
+        private string kmldocumentName = KMLOptions.KmldocumentName;
+        private string linetogroundhtmlcolor = KMLOptions.Linetogroundhtmlcolor;
+        private string Placemarklablehtmlcolor = KMLOptions.PlacemarkLablehtmlcolor;
+        private decimal linetogroundwidth = KMLOptions.Linetogroundwidth;
+        private decimal iconheightAGL = KMLOptions.IconheightAGL;
+        #endregion vars used in KML generation
+
 
         public Form1()
         {
@@ -210,7 +218,7 @@ namespace GotoImgLocation
                 //pictureBox1.Image = decodedbase64;
                 ProcessImageFile(WorkingImagefile);
             }
-                gotocameraLocationBTN.Enabled = !String.IsNullOrEmpty(LatLon.Text);
+            gotocameraLocationBTN.Enabled = !String.IsNullOrEmpty(LatLon.Text);
         }
 
         private bool IsBase64ImgURL(string? v)
@@ -219,7 +227,7 @@ namespace GotoImgLocation
             if (!String.IsNullOrEmpty(v))
             {
                 string domain = v.LeftOf(',');
-            //data: image / jpeg; base64
+                //data: image / jpeg; base64
                 if (domain.StartsWith("data:image/") && domain.EndsWith("base64"))
                     isbase64url = true;
             }
@@ -375,7 +383,9 @@ namespace GotoImgLocation
 
         private void gotocameraLocationBTN_Click(object sender, EventArgs e)
         {
-            string kml = Properties.Resources.KMLFILETEMPLATE;// File.ReadAllText("klmlPlacemarktemplate.txt");      //
+            //string kml = Properties.Resources.KMLFILETEMPLATE;
+            string kmltemplate = Properties.Resources.kmlPlacemarktemplate;
+            string kml = Insertallvariables(kmldocumentName, linetogroundhtmlcolor, Placemarklablehtmlcolor, linetogroundwidth, iconheightAGL, ImgLon, ImgLat);
             kml = kml.Replace("{ImgLon}", ImgLon.ToString("G8")).Replace("{ImgLat}", ImgLat.ToString("G8"));
             System.IO.File.WriteAllText(KMLTEMPPATHNAME, kml);
             string fullkmlfile = Path.GetFullPath(KMLTEMPPATHNAME);
@@ -383,12 +393,77 @@ namespace GotoImgLocation
             Process.Start(GEEXE, Path.GetFullPath(KMLTEMPPATHNAME));
         }
 
+        private string Insertallvariables(string kmldocumentName, string linetogroundhtmlcolor, string lablehtmlcolor, decimal linetogroundwidth, decimal iconheightAGL, double imglon, double imglat)
+        {
+            //KML uses aabbggrr not windowsstyle aarrggbb!!
+            linetogroundhtmlcolor = linetogroundhtmlcolor.ToKMLcolor();
+            lablehtmlcolor = lablehtmlcolor.ToKMLcolor();
+            string tempplate = $@"<?xml version='1.0' encoding='UTF-8'?>
+<kml xmlns='http://www.opengis.net/kml/2.2' xmlns:gx='http://www.google.com/kml/ext/2.2' xmlns:kml='http://www.opengis.net/kml/2.2' xmlns:atom='http://www.w3.org/2005/Atom'>
+<Document>
+	<name>{kmldocumentName}</name>
+	<open>1</open>
+	<atom:link rel=""app"" href=""https://www.google.com/earth/about/versions/#earth-pro"" title=""Google Earth Pro 7.3.6.10201""></atom:link>
+	<Style id='default'>
+		<LabelStyle>
+			<color>{lablehtmlcolor}</color>
+		</LabelStyle>
+		<LineStyle>
+			<color>{linetogroundhtmlcolor}</color>
+			<width>{linetogroundwidth}</width>
+		</LineStyle>
+	</Style>
+	<StyleMap id='default0'>
+		<Pair>
+			<key>normal</key>
+			<styleUrl>#default</styleUrl>
+		</Pair>
+		<Pair>
+			<key>highlight</key>
+			<styleUrl>#hl</styleUrl>
+		</Pair>
+	</StyleMap>
+	<Style id='hl'>
+		<IconStyle>
+			<scale>1.2</scale>
+		</IconStyle>
+		<LabelStyle>
+			<color>{lablehtmlcolor}</color>
+		</LabelStyle>
+		<LineStyle>
+			<color>{linetogroundhtmlcolor}</color>
+			<width>{linetogroundwidth}</width>
+		</LineStyle>
+	</Style>
+	<Placemark>
+		<name>{imglat},{imglon}</name>
+	    <styleUrl>#default0</styleUrl>
+        <Point>
+		<extrude>1</extrude>
+		<altitudeMode>relativeToGround</altitudeMode>
+            <coordinates>{imglon},{imglat},{iconheightAGL}</coordinates>
+		</Point>
+		<atom:link rel='app' href='https://www.google.com/earth/about/versions/#earth-pro' title='Google Earth Pro 7.3.6.10201'></atom:link>
+	</Placemark>
+</Document>
+</kml>
+";
+
+            return tempplate;
+        }
+
         private void Form1_Paint(object sender, PaintEventArgs e)
         {
             if (Cameraheading.HasValue)
             {
-                this.CompassNeedle?.Paint(g: e.Graphics, heading:Cameraheading.Value,color: Color.Red);
+                this.CompassNeedle?.Paint(g: e.Graphics, heading: Cameraheading.Value, color: Color.Red);
             }
+        }
+
+        private void kMLOptionsToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            KMLOptions test = new KMLOptions(kmldocumentName, linetogroundhtmlcolor, Placemarklablehtmlcolor, linetogroundwidth, iconheightAGL);
+            test.ShowDialog();
         }
     }
 

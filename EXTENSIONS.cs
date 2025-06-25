@@ -1,6 +1,8 @@
 ﻿using MetadataExtractor;
 
 using System.Collections.Generic;
+using System.Diagnostics;
+using System.Globalization;
 using System.Runtime.CompilerServices;
 
 namespace GotoImgLocation
@@ -19,7 +21,35 @@ namespace GotoImgLocation
 
     public static class EXTENSIONS
     {
+        //public static Color Fromhtmlcolor(this Color self, string htmlcolorformat)
+        //{
+        //    (int A, int R, int G, int B) = htmlcolorformat.GetARGBValues();
+        //    Color ret = Color.FromArgb(A, R, G, B);
+
+        //    return ret;
+        //}
         #region STRING
+        public static string ToKMLcolor(this string self)
+        {
+            //KML uses aabbggrr not windowsstyle aarrggbb!!
+            (int A, int R, int G, int B) = self.GetARGBValues();
+
+            string KMLcolor = $"{A:x2}{B:x2}{G:x2}{R:x2}";
+            return KMLcolor;
+        }
+        public static (int A, int R, int G, int B) GetARGBValues(this string self)
+        {
+            //ff00ffff
+            //AARRGGBB
+            Debug.Assert(self.Length == 8);
+            int A, R, G, B;
+
+            A = int.Parse(self.Substring(0, 2), NumberStyles.HexNumber);
+            R = int.Parse(self.Substring(2, 2), NumberStyles.HexNumber);
+            G = int.Parse(self.Substring(4, 2), NumberStyles.HexNumber);
+            B = int.Parse(self.Substring(6, 2), NumberStyles.HexNumber);
+            return (A, R, G, B);
+        }
         internal static string Left(this string self, int numchars)
         {
             string ret = self.Substring(0, numchars);

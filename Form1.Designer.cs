@@ -35,13 +35,16 @@
             takenLBL = new Label();
             toolTip1 = new ToolTip(components);
             ImgURL = new Label();
+            menuStrip1 = new MenuStrip();
+            kMLOptionsToolStripMenuItem = new ToolStripMenuItem();
             ((System.ComponentModel.ISupportInitialize)pictureBox1).BeginInit();
+            menuStrip1.SuspendLayout();
             SuspendLayout();
             // 
             // pictureBox1
             // 
             pictureBox1.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-            pictureBox1.Location = new Point(12, 64);
+            pictureBox1.Location = new Point(12, 81);
             pictureBox1.Name = "pictureBox1";
             pictureBox1.Size = new Size(776, 342);
             pictureBox1.SizeMode = PictureBoxSizeMode.Zoom;
@@ -52,7 +55,7 @@
             // LatLon
             // 
             LatLon.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-            LatLon.Location = new Point(12, 46);
+            LatLon.Location = new Point(12, 63);
             LatLon.Name = "LatLon";
             LatLon.Size = new Size(776, 15);
             LatLon.TabIndex = 1;
@@ -62,7 +65,7 @@
             // 
             // gotocameraLocationBTN
             // 
-            gotocameraLocationBTN.Location = new Point(17, 10);
+            gotocameraLocationBTN.Location = new Point(12, 27);
             gotocameraLocationBTN.Name = "gotocameraLocationBTN";
             gotocameraLocationBTN.Size = new Size(75, 23);
             gotocameraLocationBTN.TabIndex = 2;
@@ -74,7 +77,7 @@
             // takenLBL
             // 
             takenLBL.AutoSize = true;
-            takenLBL.Location = new Point(12, 46);
+            takenLBL.Location = new Point(12, 63);
             takenLBL.Name = "takenLBL";
             takenLBL.Size = new Size(59, 15);
             takenLBL.TabIndex = 3;
@@ -91,6 +94,22 @@
             ImgURL.Tag = "ImgURL:";
             ImgURL.TextAlign = ContentAlignment.BottomCenter;
             // 
+            // menuStrip1
+            // 
+            menuStrip1.Items.AddRange(new ToolStripItem[] { kMLOptionsToolStripMenuItem });
+            menuStrip1.Location = new Point(0, 0);
+            menuStrip1.Name = "menuStrip1";
+            menuStrip1.Size = new Size(800, 24);
+            menuStrip1.TabIndex = 5;
+            menuStrip1.Text = "menuStrip1";
+            // 
+            // kMLOptionsToolStripMenuItem
+            // 
+            kMLOptionsToolStripMenuItem.Name = "kMLOptionsToolStripMenuItem";
+            kMLOptionsToolStripMenuItem.Size = new Size(97, 20);
+            kMLOptionsToolStripMenuItem.Text = "KML Options...";
+            kMLOptionsToolStripMenuItem.Click += kMLOptionsToolStripMenuItem_Click;
+            // 
             // Form1
             // 
             AllowDrop = true;
@@ -102,7 +121,9 @@
             Controls.Add(gotocameraLocationBTN);
             Controls.Add(LatLon);
             Controls.Add(pictureBox1);
+            Controls.Add(menuStrip1);
             DoubleBuffered = true;
+            MainMenuStrip = menuStrip1;
             Name = "Form1";
             Text = "Form1";
             WindowState = FormWindowState.Maximized;
@@ -110,6 +131,8 @@
             DragEnter += Form1_DragEnter;
             Paint += Form1_Paint;
             ((System.ComponentModel.ISupportInitialize)pictureBox1).EndInit();
+            menuStrip1.ResumeLayout(false);
+            menuStrip1.PerformLayout();
             ResumeLayout(false);
             PerformLayout();
         }
@@ -122,5 +145,7 @@
         private Label takenLBL;
         private ToolTip toolTip1;
         private Label ImgURL;
+        private MenuStrip menuStrip1;
+        private ToolStripMenuItem kMLOptionsToolStripMenuItem;
     }
 }
