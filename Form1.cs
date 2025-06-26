@@ -73,6 +73,7 @@ namespace GotoImgLocation
         private string Placemarklablehtmlcolor = KMLOptions.PlacemarkLablehtmlcolor;
         private decimal linetogroundwidth = KMLOptions.Linetogroundwidth;
         private decimal iconheightAGL = KMLOptions.IconheightAGL;
+        private string PhotoTitle = "Untitled Photo";
         #endregion vars used in KML generation
 
 
@@ -383,9 +384,8 @@ namespace GotoImgLocation
 
         private void gotocameraLocationBTN_Click(object sender, EventArgs e)
         {
-            //string kml = Properties.Resources.KMLFILETEMPLATE;
             string kmltemplate = Properties.Resources.kmlPlacemarktemplate;
-            string kml = Insertallvariables(kmldocumentName, linetogroundhtmlcolor, Placemarklablehtmlcolor, linetogroundwidth, iconheightAGL, ImgLon, ImgLat);
+            string kml = Insertallvariables(kmldocumentName, PhotoTitle, linetogroundhtmlcolor, Placemarklablehtmlcolor, linetogroundwidth, iconheightAGL, ImgLon, ImgLat);
             kml = kml.Replace("{ImgLon}", ImgLon.ToString("G8")).Replace("{ImgLat}", ImgLat.ToString("G8"));
             System.IO.File.WriteAllText(KMLTEMPPATHNAME, kml);
             string fullkmlfile = Path.GetFullPath(KMLTEMPPATHNAME);
@@ -393,7 +393,7 @@ namespace GotoImgLocation
             Process.Start(GEEXE, Path.GetFullPath(KMLTEMPPATHNAME));
         }
 
-        private string Insertallvariables(string kmldocumentName, string linetogroundhtmlcolor, string lablehtmlcolor, decimal linetogroundwidth, decimal iconheightAGL, double imglon, double imglat)
+        private string Insertallvariables(string kmldocumentName, string PhotoTitle,string linetogroundhtmlcolor, string lablehtmlcolor, decimal linetogroundwidth, decimal iconheightAGL, double imglon, double imglat)
         {
             //KML uses aabbggrr not windowsstyle aarrggbb!!
             linetogroundhtmlcolor = linetogroundhtmlcolor.ToKMLcolor();
@@ -462,8 +462,24 @@ namespace GotoImgLocation
 
         private void kMLOptionsToolStripMenuItem_Click(object sender, EventArgs e)
         {
+        }
+
+        private void customizeToolStripMenuItem_Click(object sender, EventArgs e)
+        {
             KMLOptions test = new KMLOptions(kmldocumentName, linetogroundhtmlcolor, Placemarklablehtmlcolor, linetogroundwidth, iconheightAGL);
             test.ShowDialog();
+        }
+
+        private void openToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            OpenFileDialog fod = new OpenFileDialog();
+            fod.RestoreDirectory = false;
+            fod.Filter = "Image Files(*.BMP;*.JPG;*.TIFF)|*.BMP;*.JPG;*.tif|All files (*.*)|*.*";
+            fod.FilterIndex = 1;
+            if (fod.ShowDialog() == DialogResult.OK)
+            {
+                ProcessImageFile(fod.FileName);
+            }
         }
     }
 

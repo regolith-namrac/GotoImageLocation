@@ -34,7 +34,7 @@
 		</LineStyle>
 	</Style>
 	<Placemark>
-		<name>{ImgLat},{ImgLon}</name>
+		<name>{PhotoTitle}</name>
 		<styleUrl>#default0</styleUrl>
 		<Point>
 			<extrude>1</extrude>
