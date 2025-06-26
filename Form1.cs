@@ -74,6 +74,8 @@ namespace GotoImgLocation
         private decimal linetogroundwidth = KMLOptions.Linetogroundwidth;
         private decimal iconheightAGL = KMLOptions.IconheightAGL;
         private string PhotoTitle = "Untitled Photo";
+        private long ImageWidth = -1;
+        private long ImageHeight= -1;
         #endregion vars used in KML generation
 
 
@@ -247,6 +249,25 @@ namespace GotoImgLocation
             gotocameraLocationBTN.Enabled = false;
             takenLBL.Text = LatLon.Text = "";
             IEnumerable<MetadataExtractor.Directory> dirs = ImageMetadataReader.ReadMetadata(pathname);
+            var ExifIFD0 = dirs.GettheNamedDir("Exif IFD0");
+            if (ExifIFD0 != null)
+            {
+                long v;
+                if (ExifIFD0.TryGetInt64(ExifDirectoryBase.TagExifImageWidth, out v))
+                    this.ImageWidth = v;
+                else if(ExifIFD0.Tags.Count>=2)
+                {
+                    string TagExifImageWidth = ExifIFD0.GetDescriptionFor("Image Width");
+                    string TagExifImageHeight = ExifIFD0.GetDescriptionFor("Image Height");
+                    (ImageWidth, ImageHeight) = ParseWidth__Height(TagExifImageWidth, TagExifImageHeight);
+                    //toolTip1.SetToolTip(pictureBox1, $"{ImageWidth} x {ImageHeight}");
+                }
+                else if (ExifIFD0.TryGetInt64(ExifDirectoryBase.TagExifImageHeight, out v))
+                    this.ImageHeight = v;
+            }
+
+            toolTip1.SetToolTip(pictureBox1, $"{ImageWidth} x {ImageHeight}");
+
             var ExifIFD = dirs.GettheNamedDir("Exif SubIFD");
 #pragma warning disable CS8602 // Dereference of a possibly null reference.
 #pragma warning disable CS8604 // Possible null reference argument.
@@ -295,7 +316,22 @@ namespace GotoImgLocation
             {
                 pictureBox1.ImageLocation = pathname;
             }
+            if (ImageWidth > 0 && ImageHeight > 0)
+            {
+                toolTip1.SetToolTip(pictureBox1, $"{ImageWidth} x {ImageHeight}");
+            }
+            else if(pictureBox1.Image != null)
+                toolTip1.SetToolTip(pictureBox1, $"{pictureBox1.Image.Width} x {pictureBox1.Image.Height}");
 
+
+        }
+
+        private (long ImageWidth, long ImageHeight) ParseWidth__Height(string ExifImageWidth, string ExifImageHeight)
+        {
+            long imagewidth = long.Parse(ExifImageWidth.LeftOf(' '));
+            long imageheight = long.Parse(ExifImageHeight.LeftOf(' '));
+
+            return (imagewidth, imageheight);
         }
 
         private void FindAllStrings(IEnumerable<MetadataExtractor.Directory> dirs, string inoredirs = "JPEGGPSExif ThumbnailICC ProfileHuffmanXMP")
@@ -436,7 +472,7 @@ namespace GotoImgLocation
 		</LineStyle>
 	</Style>
 	<Placemark>
-		<name>{imglat},{imglon}</name>
+		<name>{PhotoTitle}</name>
 	    <styleUrl>#default0</styleUrl>
         <Point>
 		<extrude>1</extrude>

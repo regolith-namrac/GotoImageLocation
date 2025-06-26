@@ -21,13 +21,6 @@ namespace GotoImgLocation
 
     public static class EXTENSIONS
     {
-        //public static Color Fromhtmlcolor(this Color self, string htmlcolorformat)
-        //{
-        //    (int A, int R, int G, int B) = htmlcolorformat.GetARGBValues();
-        //    Color ret = Color.FromArgb(A, R, G, B);
-
-        //    return ret;
-        //}
         #region STRING
         public static string ToKMLcolor(this string self)
         {
