@@ -135,12 +135,37 @@ namespace GotoImgLocation
             
             return found;
         }
-        public static string GetDescriptionFor(this MetadataExtractor.Directory dir, string tagname)
+        public static bool ContainsTagsnamed(this MetadataExtractor.Directory dir, params string[] tagnames)
         {
-            string description = "";
+            int yettodiscovered = tagnames.Length;
+            foreach (Tag tag in dir.Tags)
+            {
+                if(tagnames.Contains(tag.Name))
+                    yettodiscovered--;
+            }
+
+            return yettodiscovered == 0;
+        }
+        public static int GetTagTypeForNamedTag(this MetadataExtractor.Directory dir, string tagname)
+        {
+            int tagtype = 1;
+            foreach (Tag tag in dir.Tags)
+            {
+                if (tag.Name == tagname)
+                {
+                    tagtype = tag.Type;
+                    break;
+                }
+            }
+
+            return tagtype;
+        }
+        public static string? GetDescriptionFor(this MetadataExtractor.Directory dir, string tagname)
+        {
+            string? description = null;
             if (dir != null)
             {
-                description = $"The tag named {tagname}, not found in the MetadataExtractor.Directory named {dir.Name}!!";
+                //description = $"The tag named {tagname}, not found in the MetadataExtractor.Directory named {dir.Name}!!";
                 List<Tag> Tags = new List<Tag>(dir.Tags);
                 var tag = Tags.Find(t => t.Name == tagname);
                 if (tag != null && !String.IsNullOrEmpty(tag.Description))

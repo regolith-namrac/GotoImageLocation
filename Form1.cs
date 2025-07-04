@@ -19,6 +19,8 @@ using MetadataExtractor.Formats.Exif;
 
 using Microsoft.VisualBasic.Devices;
 
+//using WebPWrapper;
+
 using static System.Net.Mime.MediaTypeNames;
 using static System.Net.WebRequestMethods;
 using static System.Windows.Forms.LinkLabel;
@@ -74,8 +76,9 @@ namespace GotoImgLocation
         private decimal linetogroundwidth = KMLOptions.Linetogroundwidth;
         private decimal iconheightAGL = KMLOptions.IconheightAGL;
         private string PhotoTitle = "Untitled Photo";
-        private long ImageWidth = -1;
-        private long ImageHeight= -1;
+        private int ImageWidth = -1;
+        private int ImageHeight= -1;
+        private string? EXIFFIELD_software;
         #endregion vars used in KML generation
 
 
@@ -136,7 +139,7 @@ namespace GotoImgLocation
                 {
                     foreach (string file in files)
                     {
-                        var ext = Path.GetExtension(file); usablefiletype = (ext == ".png" || ext == ".jpg");
+                        var ext = Path.GetExtension(file); usablefiletype = (ext == ".png" || ext == ".jpg" || ext==".webp");
                         if (false == usablefiletype)
                         {
                             Debug.WriteLine($"{file} is nether .jpg || .png");
@@ -187,7 +190,16 @@ namespace GotoImgLocation
 #pragma warning disable CS8602 // Dereference of a possibly null reference.
                 this.WorkingImagefile = files[0];
 #pragma warning restore CS8602 // Dereference of a possibly null reference.
-
+                //if (Path.GetExtension(WorkingImagefile) == ".webp")
+                //{
+                //    using (WebP webp = new WebP())
+                //    {
+                //        var testwebp = webp.Load(WorkingImagefile);
+                //        var saveas = Path.ChangeExtension(WorkingImagefile, ".bmp");
+                //        testwebp.Save(saveas, ImageFormat.Bmp);
+                //        return;
+                //    }
+                //}
                 ProcessImageFile(this.WorkingImagefile);
             }
             else if (isAnImageURL)
@@ -197,6 +209,13 @@ namespace GotoImgLocation
                 LatLon.Text = "";
 #pragma warning disable CS8602 // Dereference of a possibly null reference.
                 string? ImgURL = e.Data.GetData(DataFormats.Text).ToString();
+                //if (Path.GetExtension(ImgURL) == ".webp")
+                //{
+                //    using (WebP webp = new WebP())
+                //    {
+                //        var testwebp = webp.Load(ImgURL);
+                //    }
+                //}
 #pragma warning restore CS8602 // Dereference of a possibly null reference.
                 if (!String.IsNullOrEmpty(ImgURL))
                 {
@@ -239,6 +258,7 @@ namespace GotoImgLocation
 
         private void ProcessImageFile(string pathname)
         {
+            this.ImageWidth = this.ImageHeight = -1;
             String prefix = "ImageURL: ";
             if (ImgURL.Tag != null)
 #pragma warning disable CS8600 // Converting null literal or possible null value to non-nullable type.
@@ -250,37 +270,39 @@ namespace GotoImgLocation
             takenLBL.Text = LatLon.Text = "";
             IEnumerable<MetadataExtractor.Directory> dirs = ImageMetadataReader.ReadMetadata(pathname);
             var ExifIFD0 = dirs.GettheNamedDir("Exif IFD0");
-            if (ExifIFD0 != null)
+            if (ExifIFD0 != null && ExifIFD0.ContainsTagsnamed("Image Width", "Image Height"))
             {
-                long v;
-                if (ExifIFD0.TryGetInt64(ExifDirectoryBase.TagExifImageWidth, out v))
-                    this.ImageWidth = v;
-                else if(ExifIFD0.Tags.Count>=2)
-                {
-                    string TagExifImageWidth = ExifIFD0.GetDescriptionFor("Image Width");
-                    string TagExifImageHeight = ExifIFD0.GetDescriptionFor("Image Height");
-                    (ImageWidth, ImageHeight) = ParseWidth__Height(TagExifImageWidth, TagExifImageHeight);
-                    //toolTip1.SetToolTip(pictureBox1, $"{ImageWidth} x {ImageHeight}");
-                }
-                else if (ExifIFD0.TryGetInt64(ExifDirectoryBase.TagExifImageHeight, out v))
-                    this.ImageHeight = v;
+                ImageWidth = ExifIFD0.GetInt32(ExifDirectoryBase.TagImageWidth);// tagtype);
+                ImageHeight = ExifIFD0.GetInt32(ExifDirectoryBase.TagImageHeight);// tagtype);
+
+                toolTip1.SetToolTip(pictureBox1, $"{ImageWidth}px x {ImageHeight}px");
+            }
+            
+            if (ExifIFD0 != null && ExifIFD0.ContainsTagsnamed("Software"))
+            {
+                EXIFFIELD_software = ExifIFD0.GetDescription(ExifDirectoryBase.TagSoftware);
+                string? existingTT = toolTip1.GetToolTip(pictureBox1);
+                string tttext = $"{existingTT}, Created/Edited with {EXIFFIELD_software}";
+                toolTip1.SetToolTip(pictureBox1, tttext);
             }
 
-            toolTip1.SetToolTip(pictureBox1, $"{ImageWidth} x {ImageHeight}");
 
-            var ExifIFD = dirs.GettheNamedDir("Exif SubIFD");
 #pragma warning disable CS8602 // Dereference of a possibly null reference.
 #pragma warning disable CS8604 // Possible null reference argument.
-            if (ExifIFD != null)
+                var ExifIFD = dirs.GettheNamedDir("Exif SubIFD");
+#pragma warning disable CS8600 // Converting null literal or possible null value to non-nullable type.
+            string formater = takenLBL.Tag==null?"Taken: {0}": takenLBL.Tag.ToString();
+#pragma warning restore CS8600 // Converting null literal or possible null value to non-nullable type.
+            if (ExifIFD != null )
             {
                 string datetaken = GetExifTakenDate(dir: ExifIFD);
-                takenLBL.Text = string.Format(takenLBL.Tag.ToString(), datetaken);
+                takenLBL.Text = string.Format(formater, datetaken);
             }
             else
-                takenLBL.Text = string.Format(takenLBL.Tag.ToString(), "not available");
+                takenLBL.Text = string.Format(formater, "not available");
+
 #pragma warning restore CS8604 // Possible null reference argument.
 #pragma warning restore CS8602 // Dereference of a possibly null reference.
-
             this.GPSdir = dirs.GettheNamedDir("GPS");
             if (GPSdir != null)
             {
@@ -289,6 +311,7 @@ namespace GotoImgLocation
             }
             else
             {
+
                 LatLon.Text = "Image has no GPS metadata (did it come from a FB post?)";
             }
             gotocameraLocationBTN.Enabled = !String.IsNullOrEmpty(LatLon.Text);
@@ -318,21 +341,18 @@ namespace GotoImgLocation
             }
             if (ImageWidth > 0 && ImageHeight > 0)
             {
-                toolTip1.SetToolTip(pictureBox1, $"{ImageWidth} x {ImageHeight}");
+                string tttext = $"{ImageWidth}px x {ImageHeight}px{Environment.NewLine}Created/Edited with {EXIFFIELD_software}";
+                toolTip1.SetToolTip(pictureBox1, tttext);
             }
-            else if(pictureBox1.Image != null)
-                toolTip1.SetToolTip(pictureBox1, $"{pictureBox1.Image.Width} x {pictureBox1.Image.Height}");
+            else if (pictureBox1.Image != null)
+            {
+                toolTip1.SetToolTip(pictureBox1, $"{pictureBox1.Image.Width}px x {pictureBox1.Image.Height}px{Environment.NewLine}Created/Edited with {EXIFFIELD_software}");
+            }
 
 
         }
 
-        private (long ImageWidth, long ImageHeight) ParseWidth__Height(string ExifImageWidth, string ExifImageHeight)
-        {
-            long imagewidth = long.Parse(ExifImageWidth.LeftOf(' '));
-            long imageheight = long.Parse(ExifImageHeight.LeftOf(' '));
 
-            return (imagewidth, imageheight);
-        }
 
         private void FindAllStrings(IEnumerable<MetadataExtractor.Directory> dirs, string inoredirs = "JPEGGPSExif ThumbnailICC ProfileHuffmanXMP")
         {
