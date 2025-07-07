@@ -19,9 +19,57 @@ namespace GotoImgLocation
         Rotate_270_CW = 8,
     }
 
-    public static class EXTENSIONS
+    public static class StringExtension
     {
-        #region STRING
+        public static string ReplaceAllWith(this string self, char[]targets, char replacement)
+        {
+            string working = self;
+            if (self.ContainsAny(targets))
+            {
+                foreach (char target in targets)
+                {
+                    if (working.Contains('-')|| working.Contains('(') ||working.Contains(')'))
+                    {
+                    }
+                    working = working.Replace(target, replacement);
+                }
+            }
+
+            return working;
+        }
+        public static bool ContainsAny(this string self, char[] targets)
+        {
+            bool containsone = false;
+            foreach (char target in targets)
+            {
+                if (self.Contains(target))
+                {
+                    containsone = true;
+                    break;
+                }
+            }
+            return containsone;
+        }
+        public static int CountOf(this string self, string target)
+        {
+            int count = 0;
+            int pos = 0;
+            pos = self.IndexOf(target, pos);
+            while(pos >= 0)
+            {
+                count++;
+                pos = self.IndexOf(target, pos+1);
+            }
+            return count;
+        }
+
+        public static int CountOf(this string self, char target)
+        {
+            string[] lines = self.Split(target);
+            int countof = lines.Length;
+            return countof;
+        }
+
         public static string ToKMLcolor(this string self)
         {
             //KML uses aabbggrr not windowsstyle aarrggbb!!
@@ -48,6 +96,18 @@ namespace GotoImgLocation
             string ret = self.Substring(0, numchars);
             return ret;
         }
+        internal static string LeftOf(this string self, string target)
+        {
+            string ret = self.Trim();
+            int pos = self.IndexOf(target);
+            if (pos > 0)
+            {
+                ret = self.Left(pos);
+            }
+
+            return ret;
+        }
+
         internal static string LeftOf(this string self, char target)
         {
             string ret = self.Trim();
@@ -59,18 +119,34 @@ namespace GotoImgLocation
 
             return ret;
         }
+
+        internal static string RightOf(this string self, string target)
+        {
+            string ret = self;
+            int pos = self.IndexOf(target);
+            if (pos >= 0)
+            {
+                pos += target.Length;
+                ret = ret.Substring(pos);
+            }
+
+            return ret;
+        }
+
         internal static string RightOf(this string self, char target)
         {
             string ret = self;
             int pos = self.IndexOf(target);
             if (pos >= 0)
-//#pragma warning disable IDE0057 // Use range operator
+                //#pragma warning disable IDE0057 // Use range operator
                 ret = ret.Substring(++pos);
-//#pragma warning restore IDE0057 // Use range operator
+            //#pragma warning restore IDE0057 // Use range operator
 
             return ret;
         }
-        #endregion STRING
+    }
+    public static class EXTENSIONS
+    {
 
         public static bool GetDataPresent(this IDataObject? self, string[] formats)
         {

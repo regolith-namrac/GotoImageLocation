@@ -78,7 +78,7 @@ namespace GotoImgLocation
         private string PhotoTitle = "Untitled Photo";
         private int ImageWidth = -1;
         private int ImageHeight= -1;
-        private string? EXIFFIELD_software;
+        private string? EXIFFIELD_Make = null, EXIFFIELD_MODEL = null, EXIFFIELD_software = null;
         #endregion vars used in KML generation
 
 
@@ -269,21 +269,18 @@ namespace GotoImgLocation
             gotocameraLocationBTN.Enabled = false;
             takenLBL.Text = LatLon.Text = "";
             IEnumerable<MetadataExtractor.Directory> dirs = ImageMetadataReader.ReadMetadata(pathname);
-            var ExifIFD0 = dirs.GettheNamedDir("Exif IFD0");
-            if (ExifIFD0 != null && ExifIFD0.ContainsTagsnamed("Image Width", "Image Height"))
+            var IFD0 = dirs.GettheNamedDir("Exif IFD0");
+            if (IFD0 != null && IFD0.ContainsTagsnamed("Image Width", "Image Height"))
             {
-                ImageWidth = ExifIFD0.GetInt32(ExifDirectoryBase.TagImageWidth);// tagtype);
-                ImageHeight = ExifIFD0.GetInt32(ExifDirectoryBase.TagImageHeight);// tagtype);
-
-                toolTip1.SetToolTip(pictureBox1, $"{ImageWidth}px x {ImageHeight}px");
+                ImageWidth = IFD0.GetInt32(ExifDirectoryBase.TagImageWidth);// tagtype);
+                ImageHeight = IFD0.GetInt32(ExifDirectoryBase.TagImageHeight);// tagtype);
             }
             
-            if (ExifIFD0 != null && ExifIFD0.ContainsTagsnamed("Software"))
+            if (IFD0 != null)
             {
-                EXIFFIELD_software = ExifIFD0.GetDescription(ExifDirectoryBase.TagSoftware);
-                string? existingTT = toolTip1.GetToolTip(pictureBox1);
-                string tttext = $"{existingTT}, Created/Edited with {EXIFFIELD_software}";
-                toolTip1.SetToolTip(pictureBox1, tttext);
+                EXIFFIELD_Make = IFD0.GetDescription(ExifDirectoryBase.TagMake);
+                EXIFFIELD_MODEL = IFD0.GetDescription(ExifDirectoryBase.TagModel);
+                EXIFFIELD_software = IFD0.GetDescription(ExifDirectoryBase.TagSoftware);
             }
 
 
@@ -339,20 +336,29 @@ namespace GotoImgLocation
             {
                 pictureBox1.ImageLocation = pathname;
             }
+            string tttext = "";
+#pragma warning disable CS8604 // Possible null reference argument.
             if (ImageWidth > 0 && ImageHeight > 0)
             {
-                string tttext = $"{ImageWidth}px x {ImageHeight}px{Environment.NewLine}Created/Edited with {EXIFFIELD_software}";
-                toolTip1.SetToolTip(pictureBox1, tttext);
+                tttext = CreateToolTipText(Environment.NewLine, ImageWidth.ToString(), ImageHeight.ToString(), EXIFFIELD_software, EXIFFIELD_Make, EXIFFIELD_MODEL);
             }
             else if (pictureBox1.Image != null)
             {
-                toolTip1.SetToolTip(pictureBox1, $"{pictureBox1.Image.Width}px x {pictureBox1.Image.Height}px{Environment.NewLine}Created/Edited with {EXIFFIELD_software}");
+                //toolTip1.SetToolTip(pictureBox1, $"{pictureBox1.Image.Width}px x {pictureBox1.Image.Height}px{Environment.NewLine}Created/Edited with {EXIFFIELD_software}");
+                tttext = CreateToolTipText(Environment.NewLine, pictureBox1.Image.Width.ToString(), pictureBox1.Image.Height.ToString(), EXIFFIELD_software, EXIFFIELD_Make, EXIFFIELD_MODEL);
             }
+#pragma warning restore CS8604 // Possible null reference argument.
+
+            toolTip1.SetToolTip(pictureBox1, tttext);
 
 
         }
 
-
+        private string CreateToolTipText(params string[] exiffilelds)
+        {
+            string text = String.Format("{1}px x {2}px{0}Created/Edited with {3}{0}Make:{4}{0}Model:{5}", exiffilelds);
+            return text;
+        }
 
         private void FindAllStrings(IEnumerable<MetadataExtractor.Directory> dirs, string inoredirs = "JPEGGPSExif ThumbnailICC ProfileHuffmanXMP")
         {

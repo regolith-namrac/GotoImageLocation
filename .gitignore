@@ -361,3 +361,6 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+/CIPA_DC-008-2024-E.pdf
+/ExifHexTagsandEnums.cs
+/pitchforkranch.jpg

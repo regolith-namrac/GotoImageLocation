@@ -9,6 +9,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="ExifHexTags.cs" />
     <Compile Remove="WebPWrapper.cs" />
   </ItemGroup>
 
