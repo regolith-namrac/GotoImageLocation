@@ -66,7 +66,7 @@ namespace GotoImgLocation
                 DataFormats.Tiff,
                 DataFormats.UnicodeText,
         ];
-        private string? WorkingImagefile = @"C:\Users\geno\OneDrive\Desktop\Sandia mountains\20250531_113047.jpg";
+        private string? WorkingImagefile = @"C:\Users\geno\OneDrive\Desktop\Sandia mountains\Meatthepeak.jpg";//"C:\Users\geno\OneDrive\Desktop\Sandia mountains\20250531_113047.jpg";
         private MetadataExtractor.Directory? GPSdir = null;
 #pragma warning disable IDE0044 // Add readonly modifier
         private COMPASSNEEDLE? CompassNeedle = null;
@@ -280,6 +280,9 @@ namespace GotoImgLocation
                 EXIFFIELD_Make = IFD0.GetDescription(ExifDirectoryBase.TagMake);
                 EXIFFIELD_MODEL = IFD0.GetDescription(ExifDirectoryBase.TagModel);
                 EXIFFIELD_software = IFD0.GetDescription(ExifDirectoryBase.TagSoftware);
+                string? exifimagedescriptiion = IFD0.GetDescription(ExifDirectoryBase.TagImageDescription);
+                if (!String.IsNullOrEmpty(exifimagedescriptiion))
+                    this.PhotoTitle = exifimagedescriptiion;
             }
 
 
@@ -419,8 +422,9 @@ namespace GotoImgLocation
 
         private void GotoCameraLocationBTN_Click(object sender, EventArgs e)
         {
-            //string kmltemplate = Properties.Resources.kmlPlacemarktemplate;
-            string kml = Insertallvariables(kmldocumentName, PhotoTitle, linetogroundhtmlcolor, Placemarklablehtmlcolor, linetogroundwidth, iconheightAGL, ImgLon, ImgLat);
+            //TODO use PhotoTitle for the kmlDocumentName
+            string kml = Insertallvariables(PhotoTitle, PhotoTitle, linetogroundhtmlcolor, Placemarklablehtmlcolor, linetogroundwidth, iconheightAGL, ImgLon, ImgLat);
+            //string kml = Insertallvariables(kmldocumentName, PhotoTitle, linetogroundhtmlcolor, Placemarklablehtmlcolor, linetogroundwidth, iconheightAGL, ImgLon, ImgLat);
             kml = kml.Replace("{ImgLon}", ImgLon.ToString("G8")).Replace("{ImgLat}", ImgLat.ToString("G8"));
             System.IO.File.WriteAllText(KMLTEMPPATHNAME, kml);
             //string fullkmlfile = Path.GetFullPath(KMLTEMPPATHNAME);
