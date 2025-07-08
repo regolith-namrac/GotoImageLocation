@@ -61,7 +61,7 @@
             pictureBox1.SizeMode = PictureBoxSizeMode.Zoom;
             pictureBox1.TabIndex = 0;
             pictureBox1.TabStop = false;
-            pictureBox1.LoadCompleted += pictureBox1_LoadCompleted;
+            pictureBox1.LoadCompleted += PictureBox1_LoadCompleted;
             // 
             // LatLon
             // 
@@ -83,7 +83,7 @@
             gotocameraLocationBTN.Text = "Open in GE";
             toolTip1.SetToolTip(gotocameraLocationBTN, "The camera's location");
             gotocameraLocationBTN.UseVisualStyleBackColor = true;
-            gotocameraLocationBTN.Click += gotocameraLocationBTN_Click;
+            gotocameraLocationBTN.Click += GotoCameraLocationBTN_Click;
             // 
             // takenLBL
             // 
@@ -129,7 +129,7 @@
             openToolStripMenuItem.ShortcutKeys = Keys.Control | Keys.O;
             openToolStripMenuItem.Size = new Size(180, 22);
             openToolStripMenuItem.Text = "&Open";
-            openToolStripMenuItem.Click += openToolStripMenuItem_Click;
+            openToolStripMenuItem.Click += OpenToolStripMenuItem_Click;
             // 
             // toolStripSeparator
             // 
@@ -148,7 +148,7 @@
             customizeToolStripMenuItem.Name = "customizeToolStripMenuItem";
             customizeToolStripMenuItem.Size = new Size(193, 22);
             customizeToolStripMenuItem.Text = "KML Output &Options...";
-            customizeToolStripMenuItem.Click += customizeToolStripMenuItem_Click;
+            customizeToolStripMenuItem.Click += CustomizeToolStripMenuItem_Click;
             // 
             // helpToolStripMenuItem
             // 

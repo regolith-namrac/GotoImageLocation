@@ -66,7 +66,7 @@ namespace GotoImgLocation
             if (start > 0)
             {
                 start += attribute.Length;
-                int end = element.IndexOf("\"", start);
+                int end = element.IndexOf('\"', start);
                 if (end > start)
                 {
                     int length = end - start;

@@ -122,7 +122,7 @@
             connectinglinecolorBTN.Text = "...";
             toolTip1.SetToolTip(connectinglinecolorBTN, "Pick the line color");
             connectinglinecolorBTN.UseVisualStyleBackColor = true;
-            connectinglinecolorBTN.Click += picklinecolor_Click;
+            connectinglinecolorBTN.Click += Picklinecolor_Click;
             // 
             // ConnectingLineWidthUD
             // 

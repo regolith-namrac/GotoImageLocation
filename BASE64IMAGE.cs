@@ -8,7 +8,7 @@ namespace GotoImgLocation
 {
     internal class BASE64IMAGE
     {
-        private byte[] bytes=new byte[0];
+        private readonly byte[] bytes = [];
 
         public BASE64IMAGE(string? v)
         {
@@ -22,11 +22,9 @@ namespace GotoImgLocation
             }
         }
 
-        internal Image ToImg(ImageFormat? fmt=null)
+        internal Image ToImg()
         {
             Image img = Properties.Resources.ERRORIMAGE;
-            if (fmt == null)
-                fmt = ImageFormat.Jpeg;
             if (this.bytes != null && bytes.Length > 0)
             {
                 img = Image.FromStream(new MemoryStream(this.bytes));

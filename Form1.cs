@@ -47,9 +47,9 @@ namespace GotoImgLocation
     }
     public partial class Form1 : Form
     {
-        private static Stopwatch m_stopwatch = new Stopwatch();
-        private static HttpClient m_client = new HttpClient();
-        private static string m_tempFolder = Path.GetTempPath();
+        private static readonly Stopwatch m_stopwatch = new();
+        private static readonly HttpClient m_client = new();
+        private static readonly string m_tempFolder = Path.GetTempPath();
 
         private const string KMLTEMPPATHNAME = "GotoPlacemark.kml";
         private double ImgLat { get; set; }
@@ -58,24 +58,26 @@ namespace GotoImgLocation
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
         public double? Cameraheading { get; private set; } = null;
 
-        private static string[] urlcontainingdfs = new[]
-        {
+        private static readonly string[] urlcontainingdfs =
+        [
                 DataFormats.Text,
                // DataFormats.Html,//Fred could have the url of an image deep in the html, but theothers are the image url...
                 DataFormats.OemText,
                 DataFormats.Tiff,
                 DataFormats.UnicodeText,
-        };
+        ];
         private string? WorkingImagefile = @"C:\Users\geno\OneDrive\Desktop\Sandia mountains\20250531_113047.jpg";
         private MetadataExtractor.Directory? GPSdir = null;
+#pragma warning disable IDE0044 // Add readonly modifier
         private COMPASSNEEDLE? CompassNeedle = null;
         #region vars used in KML generation
-        private string kmldocumentName = KMLOptions.KmldocumentName;
+        private readonly string kmldocumentName = KMLOptions.KmldocumentName;
         private string linetogroundhtmlcolor = KMLOptions.Linetogroundhtmlcolor;
         private string Placemarklablehtmlcolor = KMLOptions.PlacemarkLablehtmlcolor;
         private decimal linetogroundwidth = KMLOptions.Linetogroundwidth;
         private decimal iconheightAGL = KMLOptions.IconheightAGL;
         private string PhotoTitle = "Untitled Photo";
+#pragma warning restore IDE0044 // Add readonly modifier
         private int ImageWidth = -1;
         private int ImageHeight= -1;
         private string? EXIFFIELD_Make = null, EXIFFIELD_MODEL = null, EXIFFIELD_software = null;
@@ -128,18 +130,16 @@ namespace GotoImgLocation
             //}
 
             bool usablefiletype = false;
-#pragma warning disable CS8602 // Dereference of a possibly null reference.
             bool isaFile = e.Data.GetDataPresent(DataFormats.FileDrop);
             bool isWebPageImage = e.Data.GetDataPresent(DataFormats.Html);
-#pragma warning restore CS8602 // Dereference of a possibly null reference.
             if (isaFile)
             {
-                string[]? files = e.Data.GetData(DataFormats.FileDrop) as string[];
-                if (files != null)
+                if (e.Data.GetData(DataFormats.FileDrop) is string[] files)
                 {
                     foreach (string file in files)
                     {
-                        var ext = Path.GetExtension(file); usablefiletype = (ext == ".png" || ext == ".jpg" || ext==".webp");
+                        string ext = Path.GetExtension(file);
+                        usablefiletype = (ext == ".png" || ext == ".jpg" || ext == ".webp");
                         if (false == usablefiletype)
                         {
                             Debug.WriteLine($"{file} is nether .jpg || .png");
@@ -153,7 +153,7 @@ namespace GotoImgLocation
                 string? html = e.Data.GetData(DataFormats.Html)?.ToString();
                 if (html != null)
                 {
-                    (string ImgURL, string ImgDescription) = ParseHTML(html);
+                    (string ImgURL, _) = ParseHTML(html);
                     if (!String.IsNullOrEmpty(ImgURL))
                     {
                         e.Effect = DragDropEffects.All;
@@ -164,7 +164,7 @@ namespace GotoImgLocation
                 e.Effect = DragDropEffects.All;
         }
 
-        private (string ImgURL, string ImgDescription) ParseHTML(string html)
+        private static (string ImgURL, string ImgDescription) ParseHTML(string html)
         {
             string ImgURL = UTILITIES.GetImgUrl(html);
             string ImgDescription = UTILITIES.GetDescriptionFor(html);
@@ -182,7 +182,6 @@ namespace GotoImgLocation
             bool isbase64imgURL = isAnImageURL && IsBase64ImgURL(e.Data.GetData(DataFormats.Text).ToString());
             if (isbase64imgURL)
                 isAnImageURL = false;
-#pragma warning restore CS8602 // Dereference of a possibly null reference.
 #pragma warning restore CS8602 // Dereference of a possibly null reference.
             if (isaFile)
             {
@@ -233,8 +232,8 @@ namespace GotoImgLocation
 #pragma warning disable CS8602 // Dereference of a possibly null reference.
                 string? theb64url = e.Data.GetData(DataFormats.Text).ToString();
 #pragma warning restore CS8602 // Dereference of a possibly null reference.
-                BASE64IMAGE IMG = new BASE64IMAGE(theb64url);
-                Image decodedbase64 = IMG.ToImg(ImageFormat.Jpeg);
+                BASE64IMAGE IMG = new(theb64url);
+                Image decodedbase64 = IMG.ToImg();
                 this.WorkingImagefile = UTILITIES.GetTempFileName(desiredextension: ".jpeg");
                 decodedbase64.Save(this.WorkingImagefile);
                 //pictureBox1.Image = decodedbase64;
@@ -243,7 +242,7 @@ namespace GotoImgLocation
             gotocameraLocationBTN.Enabled = !String.IsNullOrEmpty(LatLon.Text);
         }
 
-        private bool IsBase64ImgURL(string? v)
+        private static bool IsBase64ImgURL(string? v)
         {
             bool isbase64url = false;
             if (!String.IsNullOrEmpty(v))
@@ -269,7 +268,7 @@ namespace GotoImgLocation
             gotocameraLocationBTN.Enabled = false;
             takenLBL.Text = LatLon.Text = "";
             IEnumerable<MetadataExtractor.Directory> dirs = ImageMetadataReader.ReadMetadata(pathname);
-            var IFD0 = dirs.GettheNamedDir("Exif IFD0");
+            MetadataExtractor.Directory? IFD0 = dirs.GettheNamedDir("Exif IFD0");
             if (IFD0 != null && IFD0.ContainsTagsnamed("Image Width", "Image Height"))
             {
                 ImageWidth = IFD0.GetInt32(ExifDirectoryBase.TagImageWidth);// tagtype);
@@ -284,9 +283,8 @@ namespace GotoImgLocation
             }
 
 
-#pragma warning disable CS8602 // Dereference of a possibly null reference.
 #pragma warning disable CS8604 // Possible null reference argument.
-                var ExifIFD = dirs.GettheNamedDir("Exif SubIFD");
+            MetadataExtractor.Directory? ExifIFD = dirs.GettheNamedDir("Exif SubIFD");
 #pragma warning disable CS8600 // Converting null literal or possible null value to non-nullable type.
             string formater = takenLBL.Tag==null?"Taken: {0}": takenLBL.Tag.ToString();
 #pragma warning restore CS8600 // Converting null literal or possible null value to non-nullable type.
@@ -299,7 +297,6 @@ namespace GotoImgLocation
                 takenLBL.Text = string.Format(formater, "not available");
 
 #pragma warning restore CS8604 // Possible null reference argument.
-#pragma warning restore CS8602 // Dereference of a possibly null reference.
             this.GPSdir = dirs.GettheNamedDir("GPS");
             if (GPSdir != null)
             {
@@ -354,43 +351,19 @@ namespace GotoImgLocation
 
         }
 
-        private string CreateToolTipText(params string[] exiffilelds)
+        private static string CreateToolTipText(params string[] exiffilelds)
         {
             string text = String.Format("{1}px x {2}px{0}Created/Edited with {3}{0}Make:{4}{0}Model:{5}", exiffilelds);
             return text;
         }
 
-        private void FindAllStrings(IEnumerable<MetadataExtractor.Directory> dirs, string inoredirs = "JPEGGPSExif ThumbnailICC ProfileHuffmanXMP")
-        {
-            string currentdirdirname = "";
-            foreach (MetadataExtractor.Directory dir in dirs)
-            {
-                if (inoredirs.Contains(dir.Name))
-                    continue;
-                if (dir.Name != currentdirdirname)
-                    Debug.WriteLine($"{Environment.NewLine}{dir.Name}::");
-
-                foreach (Tag tag in dir.Tags)
-                {
-                    string[]? strings = dir.GetStringArray(tag.Type);
-                    if (strings != null)
-                    {
-                        foreach (string @string in strings)
-                        {
-                            Debug.WriteLine($"\t{tag.Name}(0X{tag.Type:X4}) = '{@string}'");
-                        }
-                    }
-                }
-            }
-        }
-
-        private string GetExifTakenDate(MetadataExtractor.Directory? dir)
+        private static string GetExifTakenDate(MetadataExtractor.Directory? dir)
         {
             string datetaken = "";
             if (dir != null)
             {
-                DateTime dt = DateTime.Now;
-                if ((dir.TryGetDateTime(ExifDirectoryBase.TagDateTimeOriginal, out dt)))
+                //DateTime dt = DateTime.Now;
+                if (dir.TryGetDateTime(ExifDirectoryBase.TagDateTimeOriginal, out DateTime dt))
                 {
                     datetaken = dt.ToString();
                 }
@@ -420,7 +393,7 @@ namespace GotoImgLocation
             }
             if (gps.ContainsTag(GpsDirectory.TagImgDirectionRef) || gps.ContainsTag(GpsDirectory.TagImgDirection))
             {
-                gps.TryGetInt32(GpsDirectory.TagImgDirectionRef, out Int32 gpsdirectionref);
+                gps.TryGetInt32(GpsDirectory.TagImgDirectionRef, out _);
                 if (gps.TryGetDouble(GpsDirectory.TagImgDirection, out double cameraheading))
                 {
                     this.Cameraheading = cameraheading;
@@ -430,7 +403,7 @@ namespace GotoImgLocation
         }
 
 
-        private void pictureBox1_LoadCompleted(object sender, System.ComponentModel.AsyncCompletedEventArgs e)
+        private void PictureBox1_LoadCompleted(object sender, System.ComponentModel.AsyncCompletedEventArgs e)
         {
             if (m_stopwatch.IsRunning)
             {
@@ -444,18 +417,18 @@ namespace GotoImgLocation
             }
         }
 
-        private void gotocameraLocationBTN_Click(object sender, EventArgs e)
+        private void GotoCameraLocationBTN_Click(object sender, EventArgs e)
         {
-            string kmltemplate = Properties.Resources.kmlPlacemarktemplate;
+            //string kmltemplate = Properties.Resources.kmlPlacemarktemplate;
             string kml = Insertallvariables(kmldocumentName, PhotoTitle, linetogroundhtmlcolor, Placemarklablehtmlcolor, linetogroundwidth, iconheightAGL, ImgLon, ImgLat);
             kml = kml.Replace("{ImgLon}", ImgLon.ToString("G8")).Replace("{ImgLat}", ImgLat.ToString("G8"));
             System.IO.File.WriteAllText(KMLTEMPPATHNAME, kml);
-            string fullkmlfile = Path.GetFullPath(KMLTEMPPATHNAME);
+            //string fullkmlfile = Path.GetFullPath(KMLTEMPPATHNAME);
             string GEEXE = @"C:\Program Files\Google\Google Earth Pro\client\googleearth.exe";
             Process.Start(GEEXE, Path.GetFullPath(KMLTEMPPATHNAME));
         }
 
-        private string Insertallvariables(string kmldocumentName, string PhotoTitle,string linetogroundhtmlcolor, string lablehtmlcolor, decimal linetogroundwidth, decimal iconheightAGL, double imglon, double imglat)
+        private static string Insertallvariables(string kmldocumentName, string PhotoTitle,string linetogroundhtmlcolor, string lablehtmlcolor, decimal linetogroundwidth, decimal iconheightAGL, double imglon, double imglat)
         {
             //KML uses aabbggrr not windowsstyle aarrggbb!!
             linetogroundhtmlcolor = linetogroundhtmlcolor.ToKMLcolor();
@@ -522,22 +495,24 @@ namespace GotoImgLocation
             }
         }
 
-        private void kMLOptionsToolStripMenuItem_Click(object sender, EventArgs e)
+        private void KMLOptionsToolStripMenuItem_Click(object sender, EventArgs e)
         {
         }
 
-        private void customizeToolStripMenuItem_Click(object sender, EventArgs e)
+        private void CustomizeToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            KMLOptions test = new KMLOptions(kmldocumentName, linetogroundhtmlcolor, Placemarklablehtmlcolor, linetogroundwidth, iconheightAGL);
+            KMLOptions test = new(kmldocumentName, linetogroundhtmlcolor, Placemarklablehtmlcolor, linetogroundwidth, iconheightAGL);
             test.ShowDialog();
         }
 
-        private void openToolStripMenuItem_Click(object sender, EventArgs e)
+        private void OpenToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            OpenFileDialog fod = new OpenFileDialog();
-            fod.RestoreDirectory = false;
-            fod.Filter = "Image Files(*.BMP;*.JPG;*.TIFF)|*.BMP;*.JPG;*.tif|All files (*.*)|*.*";
-            fod.FilterIndex = 1;
+            OpenFileDialog fod = new()
+            {
+                RestoreDirectory = false,
+                Filter = "Image Files(*.BMP;*.JPG;*.TIFF)|*.BMP;*.JPG;*.tif|All files (*.*)|*.*",
+                FilterIndex = 1
+            };
             if (fod.ShowDialog() == DialogResult.OK)
             {
                 ProcessImageFile(fod.FileName);

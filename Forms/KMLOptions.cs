@@ -53,7 +53,7 @@ namespace GotoImgLocation
             label7.Text = $"#{PlacemarkLablehtmlcolor}";
         }
 
-        private void picklinecolor_Click(object sender, EventArgs e)
+        private void Picklinecolor_Click(object sender, EventArgs e)
         {
             colorDialog1.Color = UTILITIES.Fromhtmlcolor(Linetogroundhtmlcolor);
             if (colorDialog1.ShowDialog() == DialogResult.OK)

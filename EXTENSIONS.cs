@@ -85,7 +85,7 @@ namespace GotoImgLocation
             Debug.Assert(self.Length == 8);
             int A, R, G, B;
 
-            A = int.Parse(self.Substring(0, 2), NumberStyles.HexNumber);
+            A = int.Parse(self[..2], NumberStyles.HexNumber);
             R = int.Parse(self.Substring(2, 2), NumberStyles.HexNumber);
             G = int.Parse(self.Substring(4, 2), NumberStyles.HexNumber);
             B = int.Parse(self.Substring(6, 2), NumberStyles.HexNumber);
@@ -93,7 +93,7 @@ namespace GotoImgLocation
         }
         internal static string Left(this string self, int numchars)
         {
-            string ret = self.Substring(0, numchars);
+            string ret = self[..numchars];
             return ret;
         }
         internal static string LeftOf(this string self, string target)
@@ -127,7 +127,7 @@ namespace GotoImgLocation
             if (pos >= 0)
             {
                 pos += target.Length;
-                ret = ret.Substring(pos);
+                ret = ret[pos..];
             }
 
             return ret;
@@ -139,7 +139,7 @@ namespace GotoImgLocation
             int pos = self.IndexOf(target);
             if (pos >= 0)
                 //#pragma warning disable IDE0057 // Use range operator
-                ret = ret.Substring(++pos);
+                ret = ret[++pos..];
             //#pragma warning restore IDE0057 // Use range operator
 
             return ret;
@@ -183,7 +183,7 @@ namespace GotoImgLocation
         {
             List<MetadataExtractor.Directory?> dirs = new(self.Count());
             if (dirnames.Length == 0 || dirnames.Contains("All"))
-                dirs = new(self);
+                dirs = [.. self];
             else
             {
                 foreach (MetadataExtractor.Directory dir in self)
@@ -242,13 +242,11 @@ namespace GotoImgLocation
             if (dir != null)
             {
                 //description = $"The tag named {tagname}, not found in the MetadataExtractor.Directory named {dir.Name}!!";
-                List<Tag> Tags = new List<Tag>(dir.Tags);
-                var tag = Tags.Find(t => t.Name == tagname);
+                List<Tag> Tags = [.. dir.Tags];
+                Tag? tag = Tags.Find(t => t.Name == tagname);
                 if (tag != null && !String.IsNullOrEmpty(tag.Description))
                 {
-#pragma warning disable CS8600 // Converting null literal or possible null value to non-nullable type.
                     description = (string)tag.Description;
-#pragma warning restore CS8600 // Converting null literal or possible null value to non-nullable type.
                 }
             }
             return description;

@@ -26,27 +26,28 @@ namespace GotoImgLocation
     {
         private const string SingleLine_HTMLRowPattern = @"\s*<tr\b[^>]*>(.*?)<\/tr>";
         private const string HTML_ElementsPattern = @"<[^>]*>";
-        private string OUTPUTFILE;
+        private readonly string OUTPUTFILE;
 
         public ExifHexTagsBuilder(string inputfile, string outputfile)
         {
-            this.OUTPUTFILE = outputfile;
+            this.OUTPUTFILE = GenerateUniqueFilename(outputfile);
             string html = GetSingleLinefrom(inputfile);
+            Type myType = this.GetType();
+            string Namespace = myType.Namespace ?? "GotoImgLocation";
 
-            outputfile = GenerateUniqueFilename(outputfile);
             string css = "";
             List <HTML_TABLE> tables = GetAllTables(html);
             HTML_TABLE? exiftagstable = HTML_TABLE.GetTable(tables, @class: "consts", title: "");
             if (exiftagstable != null)
             {
-                css = GetEXIF_TagsCSS(exiftagstable, @namespace:null);
+                css = GetEXIF_TagsCSS(exiftagstable, Namespace);
                 //tables.Remove(exiftagstable);
             }
              
             foreach (HTML_TABLE enumtable in tables)
             {
                 if(enumtable.CLASSATTR == "enum")
-                    css +=GetEnumCSS(@namespace: null, enumtable);
+                    css += GetEnumCSS(enumtable);
             }
             css = css.TrimEnd();
             //if(!css.EndsWith('}'))
@@ -55,61 +56,33 @@ namespace GotoImgLocation
             File.WriteAllText(OUTPUTFILE, css);
         }
 
-        private string GetEnumCSS(string? @namespace,HTML_TABLE enumtable)
+        private static string GetEnumCSS(HTML_TABLE enumtable)
         {
-            if (@namespace == null)
-            {
-                Type myType = this.GetType();
-                @namespace = myType.Namespace;
-            }
-            ENUM anemun = new ENUM(enumtable);
+            ENUM anemun = new(enumtable);
             string css = anemun.ToCSS("\t\t");
             return css;
-            //File.AppendAllText(OUTPUTFILE, template);
         }
 
-        private string GetEXIF_TagsCSS(HTML_TABLE exiftagstable, string? @namespace)
+        private static string GetEXIF_TagsCSS(HTML_TABLE exiftagstable, string @namespace)
         {
-            if (@namespace == null)
-            {
-                Type myType = this.GetType();
-                @namespace = myType.Namespace;
-            }
-            List<TAGNAME> tagnames = CreateTagNames(exiftagstable.ROWS);
-            string consts = GetClassConsts(tagnames, 2).TrimEnd();
-            string css = $@"namespace {@namespace}
-{{
-    /// <summary>
-    /// Taken almost directly from https://exiftool.org/TagNames/EXIF.html
-    /// </summary>
-    public static class ExifHexTags 
-    {{
-{consts}
-    }}
-";
-            
-            return css;
+            //if (@namespace == null)
+            //{
+            //    Type myType = this.GetType();
+            //    @namespace = myType.Namespace;
+            //}
+            EXIFCLASSCONSTS exif = new(exiftagstable);
+            string CSS = exif.ToCSS(prefixtabs: 2, @namespace);
+            return CSS;
         }
 
-        private List<TABLEROW> GetAllHTML_RowsContaining(HTML_TABLE? table, string requiredtext)
-        {
-            List<TABLEROW> tablerows = new List<TABLEROW>(0);
-            if (table != null)
-            {
-                tablerows = GetAllHTML_RowsContaining(table.OUTERHTML, requiredtext);
-            }
-
-            return tablerows;
-        }
-
-        private List<HTML_TABLE> GetAllTables(string html)
+        private static List<HTML_TABLE> GetAllTables(string html)
         {
             int numtables = html.CountOf("</table>");
-            List<HTML_TABLE> tables = new List<HTML_TABLE>(numtables);
+            List<HTML_TABLE> tables = new(numtables);
             int startfrom = 0;
             do
             {
-                HTML_TABLE table = new HTML_TABLE(html, startfrom);
+                HTML_TABLE table = new(html, startfrom);
                 if (table.VALID)
                 {
                     startfrom = table.ENDPARSE;
@@ -117,180 +90,25 @@ namespace GotoImgLocation
                 }
                 else
                 {
+#pragma warning disable IDE0059 // Unnecessary assignment of a value. Actually it is the loop exit condition
                     startfrom = html.Length;
+#pragma warning restore IDE0059 // Unnecessary assignment of a value
                     break;
                 }
             }
             while (startfrom < html.Length);
             return tables;
         }
-        private void WriteCSharp(string? @namespace, params HTML_TABLE[] tables)
-        {
-            if (@namespace == null)
-            {
-                Type myType = this.GetType();
-                @namespace = myType.Namespace;
-            }
 
-            WriteCSharp(tables[0].ROWS, @namespace, tables);
-        }
-        private void WriteCSharp(List<TABLEROW> tableRows, string? @namespace = null, params HTML_TABLE[] enumtables)
-        {
-            if (@namespace == null)
-            {
-                Type myType = this.GetType();
-                @namespace = myType.Namespace;
-            }
-            List<TAGNAME> tagnames = CreateTagNames(tableRows);
-            string consts = GetClassConsts(tagnames,prefixtabcount:2);
-            string enumerations = GetEnumerations(enumtables, 2);
-            string template = $@"namespace {@namespace}
-{{
-    /// <summary>
-    /// Taken almost directly from https://exiftool.org/TagNames/EXIF.html
-    /// </summary>
-    public static class ExifHexTags 
-    {{
-{consts}
-    }}
 
-    {enumerations}
-}}
-    ";
-            File.WriteAllText(OUTPUTFILE, template);
-        }
 
-        private string GetEnumerations(HTML_TABLE[] enumtables,int prefixtabs)
-        {
-            string CSS = "";
-            string tabs = new string('\t', prefixtabs);
-            for (int i = 1; i < enumtables.Length; i++)
-            {
-                ENUM anemun = new ENUM(enumtables[i]);
-                string css = anemun.ToCSS(tabs);
-                if (!CSS.Contains(css))
-                    CSS += css;
-                else
-                {
-                }
-            }
-            return CSS;
-        }
 
-        private List<TAGNAME> CreateTagNames(List<TABLEROW> tableRows)
-        {
-            List<TAGNAME> tagnames = new List<TAGNAME>(tableRows.Count);
-            foreach (var row in tableRows)
-            {
-                TAGNAME tagname = new TAGNAME(row.COLUMNS);
-                if (tagname.TagName == "JPEGTables")
-                {
-                }
-                if (tagname.VALID)
-                {
-                    var duplicate = tagnames.Find(e => tagname.TagName == e.TagName);
-                    if (duplicate == null)
-                        tagnames.Add(tagname);
-                    else //skip it
-                    {
-                        Debug.WriteLine($"skipped Duplicate {duplicate.TagName}");
-                    }
-                }
-            }
 
-            return tagnames;
-        }
-
-        private string GetClassConsts(List<TAGNAME> tagnames,int prefixtabcount)
-        {
-            string consts = "";
-            foreach (var tagname in tagnames)
-            {
-                consts += tagname.ToCSharpString(prefixtabcount);// EOL: Environment.NewLine);
-            }
-
-            return consts;
-        }
-
-        private List<TABLEROW> GetAllHTML_RowsContaining(string html, string requiedtext)
-        {
-            List<TABLEROW> rows = GetAllHTML_Rows(html);
-            List<TABLEROW> filtered = new List<TABLEROW>(rows.Count);
-            foreach (TABLEROW row in rows)
-            {
-                if (row.Contains(requiedtext, requiredcolindex: TAGNAME.REQUIRED_HEXVALUEROW_IDX))
-                    filtered.Add(row);
-            }
-            return filtered;
-        }
-
-        private List<TABLEROW> GetAllHTML_Rows(string html)
-        {
-            List<TABLEROW> tablerows = new List<TABLEROW>(html.CountOf("</tr>"));
-            Regex regex = new Regex(SingleLine_HTMLRowPattern, RegexOptions.Compiled);
-            var matches = regex.Matches(html);
-            foreach (Match match in matches)
-            {
-                TABLEROW row = new TABLEROW(match.Value);
-                if (row.HASCOLUMNS)
-                    tablerows.Add(row);
-            }
-            return tablerows;
-        }
 
         public static string GetSingleLinefrom(string sourcefile)
         {
             string contents = File.ReadAllText(sourcefile).Replace(Environment.NewLine, "");
             return contents;
-        }
-
-        private List<TAGNAME> Parse(string inputfile)
-        {
-            string html = File.ReadAllText(inputfile).Replace("\r\n", "");
-            int startfrom = 0;
-            string tablecontainer = GetInnerHTML("<blockquote>", "</td></tr></table></blockquote>", html, ref startfrom);//FRED specific to the file I am curently testing...
-            startfrom = 0;
-            string Tablecontents = GetOuterHTML(tag: "<table class=inner cellspacing=1>", "</tr></table>", tablecontainer);
-            string Tablecontentsnoheader = Tablecontents.RightOf("</th></tr>");//FRED whack the header row...
-            List<TAGNAME> tagnames = FromHTML(Tablecontentsnoheader);
-            return tagnames;
-        }
-
-        private List<TAGNAME> FromHTML(string tablecontents)
-        {
-            List<string> tablerows = GetTableRowsContaining(target: "<td title='0x", tablecontents);
-            List<TAGNAME> tagnames = new List<TAGNAME>(tablerows.Count);
-            foreach (string row in tablerows)
-            {
-                TAGNAME tagname = new TAGNAME(row);
-                if (tagname.VALID)
-                    tagnames.Add(tagname);
-                else
-                {
-                }
-            }
-            return tagnames;
-        }
-
-        private List<string> GetTableRowsContaining(string target, string tablecontents)
-        {
-            List<string> rows = new List<string>();
-            int startfrom = 0;
-            do
-            {
-                string row = GetInnerHTML("<tr", "</td></tr>", tablecontents.Trim(), ref startfrom).TrimStart();
-                if (row.StartsWith(target))
-                {
-                    Debug.WriteLine(row);
-                    rows.Add(row);
-                }
-                else
-                {
-                    Debug.WriteLine("Threw away:" + row);
-                }
-            }
-            while (startfrom >= 0 && startfrom < tablecontents.Length);
-            return rows;
         }
 
         public static string GetOuterHTML(string tag, string closetag, string html, int startingfrom = 0)
@@ -363,11 +181,13 @@ namespace GotoImgLocation
 
                     start++;//FRED skip that '>'
                 }
-                string looky = html.Substring(tagstart, start - tagstart);
+#if DEBUG
+                string looky = html[tagstart..start];
+#endif
                 int end = html.IndexOf(closetag, start);
                 if (end > start)
                 {
-                    innerhtml = html.Substring(start, end - start);
+                    innerhtml = html[start..end];
                 }
                 startfrom = end + closetag.Length - 1;
             }
@@ -389,7 +209,7 @@ namespace GotoImgLocation
                 int end = html.IndexOf(closetag, start);
                 if (end > start)
                 {
-                    innerhtml = html.Substring(start, end - start);
+                    innerhtml = html[start..end];
                 }
             }
 
@@ -437,7 +257,7 @@ namespace GotoImgLocation
 
         internal class TAGNAME
         {
-            private static readonly char[] ILLEGALCHARS = new char[] { '-', ' ', '?', '(', ')', '/', ',' };
+            private static readonly char[] ILLEGALCHARS = ['-', ' ', '?', '(', ')', '/', ','];
             private const int TAGNAMECOLUMN = 1;
             private const int NUMBEROFCOLUMNSBEINGUSED = 2;
             internal static readonly int REQUIRED_HEXVALUEROW_IDX = 0;
@@ -463,11 +283,15 @@ namespace GotoImgLocation
                     string tagvalue = Innertext(tds[REQUIRED_HEXVALUEROW_IDX]);
                     tagvalue = tagvalue.Replace("0x", "");
                     this.TagValue = int.Parse(tagvalue, style: System.Globalization.NumberStyles.HexNumber);
+                    if (tds.Length >= 3)
+                    {
+                        this.SECTION = Innertext(tds[2]);
+                    }
                     this.VALID = true;
                 }
             }
 
-            private string MakeValidName(string rawname)//UNDONE
+            private static string MakeValidName(string rawname)//UNDONE
             {
                 string working = rawname.ReplaceAllWith(ILLEGALCHARS, '_');
                 return working;
@@ -476,20 +300,22 @@ namespace GotoImgLocation
 
             public static string Innertext(string v)
             {
-                string innertext = v;
                 // regex which match tags
-                System.Text.RegularExpressions.Regex rx = new System.Text.RegularExpressions.Regex("<[^>]*>");
+#pragma warning disable IDE0079 // Remove unnecessary suppression
+#pragma warning disable SYSLIB1045 // Convert to 'GeneratedRegexAttribute'.
+                Regex rx = new("<[^>]*>");
+#pragma warning restore SYSLIB1045 // Convert to 'GeneratedRegexAttribute'.
+#pragma warning restore IDE0079 // Remove unnecessary suppression
                 // replace all matches with empty strin
-                innertext = rx.Replace(v, "");
+                string innertext = rx.Replace(v, "");
                 return innertext.Trim();
             }
 
             internal string ToCSharpString(int prefixtabcount, string? EOL = null)
             {
-                string tabs = new string('\t', prefixtabcount);
-                if (EOL == null)
-                    EOL = Environment.NewLine;
-                string CSS = $"{tabs}public const int {TagName} = 0x{TagValue:x05};{EOL}";
+                string tabs = new('\t', prefixtabcount);
+                EOL ??= Environment.NewLine;
+                string CSS = $"{tabs}public const int {TagName} = 0x{TagValue:x05};//{SECTION}{EOL}";
                 return CSS;
             }
 
@@ -502,12 +328,13 @@ namespace GotoImgLocation
             public string TagName { get; private set; } = "";
             public int TagValue { get; private set; } = 0x0000;
             public bool VALID { get; private set; } = false;
+            public string? SECTION { get; private set; } = null;
         }
 
         [DebuggerDisplay("{ToString()}")]
         internal class TABLEROW
         {
-            public string[] COLUMNS { get; private set; } = new string[0];
+            public string[] COLUMNS { get; private set; } = [];
             //public string OUTERHTML { get; }
             public string INNERHTML { get; } = "";
             public bool HASCOLUMNS { get; internal set; }
@@ -544,17 +371,6 @@ namespace GotoImgLocation
                 }
             }
 
-            private string[] GetCleanedColumns(string html)
-            {
-                string[] rawcols = html.Split(COLUMNDELIMITER, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-                string[] cleanedcolumns = new string[rawcols.Length];
-                for (int i = 0; i < rawcols.Length; i++)
-                {
-                    string cleaned = rawcols[i].Trim().RightOf("<tr").TrimStart("> ".ToCharArray());
-                    cleanedcolumns[i] = cleaned;
-                }
-                return cleanedcolumns;
-            }
             /// <summary>
             /// 
             /// </summary>
@@ -586,7 +402,7 @@ namespace GotoImgLocation
             public bool VALID { get; } = false;
             public string CLASSATTR { get; private set; } = "";
             public string TITLEATTR { get; private set; } = "";
-            public List<TABLEROW> ROWS { get; } = new List<TABLEROW>(0);
+            public List<TABLEROW> ROWS { get; } = [];
 
             public HTML_TABLE(string html, int startfrom)
             {
@@ -605,27 +421,15 @@ namespace GotoImgLocation
                 }
             }
 
-            private List<TABLEROW> GetAllRowsWith(string requiredtext, string outerhtml)
+            private static List<TABLEROW> GetAllHTML_Rows(string outerhtml)
             {
-                List<TABLEROW> rows = GetAllHTML_Rows(outerhtml);
-                List<TABLEROW> filtered = new List<TABLEROW>(rows.Count);
-                foreach (TABLEROW row in rows)
-                {
-                    if (row.Contains(requiredtext, requiredcolindex: TAGNAME.REQUIRED_HEXVALUEROW_IDX))
-                        filtered.Add(row);
-                }
-                return filtered;
-            }
-
-            private List<TABLEROW> GetAllHTML_Rows(string outerhtml)
-            {
-                List<TABLEROW> tablerows = new List<TABLEROW>(outerhtml.CountOf("</tr>"));
-                int rowstart = outerhtml.IndexOf("<tr");
+                List<TABLEROW> tablerows = new(outerhtml.CountOf("</tr>"));
+                //int rowstart = outerhtml.IndexOf("<tr");
                 int startingfrom = 0;
                 while (startingfrom >= 0)
                 {
                     string rowhtml = GetOuterHTML("<tr", "</tr>", outerhtml, ref startingfrom);
-                    TABLEROW row = new TABLEROW(rowhtml);
+                    TABLEROW row = new(rowhtml);
                     if (row.HASCOLUMNS)
                         tablerows.Add(row);
                 }
@@ -637,8 +441,6 @@ namespace GotoImgLocation
                 string attrvalue = "";
                 if (html.StartsWith("<table "))
                 {
-                    int closingbrace = html.IndexOf('>');
-                    string tabletag = HTML_TABLE.GetfullOpeningTag(tagname: "table", html);
                     string key = name + "=";
                     int attrstart = html.IndexOf(key);
                     if (attrstart > 0)//alway if found; since it must come after "<table" if it is present
@@ -653,7 +455,6 @@ namespace GotoImgLocation
                             attrvalue += html[closequotepos];
                             closequotepos++;
                         }
-                        //attrvalue = html.Substring(openingquotepos, (closequotepos - openingquotepos));
                     }
                 }
                 return attrvalue;
@@ -697,23 +498,73 @@ namespace GotoImgLocation
         }
     }
 
+    internal class EXIFCLASSCONSTS
+    {
+        private List<TAGNAME> TAGNAMES = [];
+
+        public EXIFCLASSCONSTS(HTML_TABLE exiftagstable)
+        {
+            CreateTagNames(exiftagstable.ROWS);
+        }
+
+        internal string ToCSS(int prefixtabs, string @namespace)
+        {
+            string consts = "";
+            foreach (TAGNAME tagname in TAGNAMES)
+            {
+                consts += tagname.ToCSharpString(prefixtabs);
+            }
+            string css = $@"namespace {@namespace}
+{{
+    /// <summary>
+    /// Taken almost directly from https://exiftool.org/TagNames/EXIF.html
+    /// </summary>
+    public static class ExifHexTags 
+    {{
+        //					NAME		HEXVALUE  SECTION
+{consts}
+    }}
+";
+
+            return css;
+        }
+
+        private void CreateTagNames(List<TABLEROW> rows)
+        {
+            TAGNAMES = new List<TAGNAME>(rows.Count);
+            foreach (TABLEROW row in rows)
+            {
+                TAGNAME tagname = new(row.COLUMNS);
+                //if (tagname.TagName == "JPEGTables")
+                //{
+                //}
+                if (tagname.VALID)
+                {
+                    TAGNAME? duplicate = TAGNAMES.Find(e => tagname.TagName == e.TagName);
+                    if (duplicate == null)
+                        TAGNAMES.Add(tagname);
+                }
+            }
+        }
+    }
+
     internal class ENUM
     {
         public string NAME { get; } = "unnamed, so far!";
-        private List<ENUMERATION> ENUMDAUMs = new List<ENUMERATION>(0);
+        private readonly List<ENUMERATION> ENUMDAUMs = [];
 
         public ENUM(HTML_TABLE html_table)
         {
             NAME = html_table.TITLEATTR.Replace(" ", "_");
-            foreach (var tablerow in html_table.ROWS)
+            foreach (TABLEROW tablerow in html_table.ROWS)
             {
-                ENUMERATION enumdatum = new ENUMERATION(tablerow);
+                ENUMERATION enumdatum = new(tablerow);
                 if (!ENUMDAUMs.Contains(enumdatum))//FRED already named...
                     ENUMDAUMs.Add(enumdatum);
                 else 
                 {
                     //var duplicate = ENUMDAUMs.Find(e => e.NAME == enumdatum.NAME && e.INTVALUE == enumdatum.INTVALUE);
-                    var duplicate = ENUMDAUMs.Find(e => enumdatum.IdenticalTo(e));
+                    ENUMERATION? duplicate = ENUMDAUMs.Find(enumdatum.IdenticalTo);
                     if (duplicate == null) //FRED no exact duplicate found so resolve by name, otherwise skip it.
                     {
                         enumdatum.DeconflictName();
@@ -732,7 +583,7 @@ namespace GotoImgLocation
         internal string ToCSS(string tabs)
         {
             string enums = "";
-            foreach (var enumdatum in this.ENUMDAUMs)
+            foreach (ENUMERATION enumdatum in this.ENUMDAUMs)
             {
                 enums += enumdatum.ToCSS(tabs);
             }
@@ -748,50 +599,41 @@ string ret = $@"
             return ret;
         }
 
-        private class ENUMERATION : IEquatable<ENUMERATION>
+        private class ENUMERATION //: IEquatable<ENUMERATION>
         {
-            private static readonly char[] ILLEGALCHARS = new char[]{ '-', ' ', '?', '(', ')', '/', ','};
+            private static readonly char[] ILLEGALCHARS =
+            [
+                '-',
+                ' ',
+                '?',
+                '(',
+                ')',
+                '/',
+                ','
+            ];
 
             public int INTVALUE { get; private set; }
             public string NAME { get; private set; }
             public ENUMERATION(TABLEROW tablerow)
             {
-                this.INTVALUE = this.ToInt(tablerow.COLUMNS[0]);
+                this.INTVALUE = ToInt(tablerow.COLUMNS[0]);
                 string rawname = tablerow.COLUMNS[1];
                 rawname = Regex.Replace(rawname, @"<[^>]*>", String.Empty);
                 this.NAME = CreatValidName(rawname.Trim("= ".ToCharArray()));
             }
 
-            private string CreatValidName(string v)
+            private static string CreatValidName(string v)
             {
-                if (v.Contains('-'))
-                //if (v.ContainsAny(ILLEGALCHARS))// ((v == "IPTC-NAA" || v == "Opto-ElectricConvFactor" || v == "TIFF-EPStandardID" || v == "SamsungRawUnknown?" || v == "TIFF-EPStandardID" || v == ""))
-                {
-                }
                 string working = v.ReplaceAllWith(ILLEGALCHARS, '_');
                 working = working.Replace("&amp;", "_");
-                //if (v.ContainsAny(ILLEGALCHARS))
-                //{
-                //    char legalchar = '_';//FRED could also be ''...
-                //    foreach (char illegalchar in ILLEGALCHARS)
-                //    {
-                //        if(working.Contains(illegalchar))
-                //            working = working.Replace(illegalchar, legalchar);
-                //    }
-                //}
-                //if (v != working)
-                //{
-                //    Debug.WriteLine($"GotoImgLocation.ENUM.ENUMERATION.CreatValidName()::Changed '{v}' to '{working}'");
-                //}
 
                 return working;
             }
 
-            private int ToInt(string v)
+            private static int ToInt(string v)
             {
                 String plaintext  = Regex.Replace(v, @"<[^>]*>", String.Empty).Trim();
-
-                int value = -1;
+                int value;
                 if (plaintext.StartsWith("0x"))
                     value = int.Parse(plaintext.Replace("0x", ""), System.Globalization.NumberStyles.HexNumber);
                 else
