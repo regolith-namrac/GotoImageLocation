@@ -26,36 +26,42 @@ namespace GotoImgLocation
     {
         private const string SingleLine_HTMLRowPattern = @"\s*<tr\b[^>]*>(.*?)<\/tr>";
         private const string HTML_ElementsPattern = @"<[^>]*>";
-        private readonly string OUTPUTFILE;
+        private readonly string OUTPUTFILE="", INPUTFILE="";
 
-        public ExifHexTagsBuilder(string inputfile, string outputfile)
+        public ExifHexTagsBuilder(string inputfile, string outputfile, bool overwriteexisting)
         {
-            this.OUTPUTFILE = GenerateUniqueFilename(outputfile);
-            string html = GetSingleLinefrom(inputfile);
+            if(!overwriteexisting)
+                this.OUTPUTFILE = GenerateUniqueFilename(outputfile);
+            else
+                OUTPUTFILE = outputfile;
+
+            INPUTFILE = inputfile;
+        }
+        public void WriteCSS()
+        {
+            string html = GetSingleLinefrom(INPUTFILE);
             Type myType = this.GetType();
             string Namespace = myType.Namespace ?? "GotoImgLocation";
 
             string css = "";
-            List <HTML_TABLE> tables = GetAllTables(html);
+            List<HTML_TABLE> tables = GetAllTables(html);
             HTML_TABLE? exiftagstable = HTML_TABLE.GetTable(tables, @class: "consts", title: "");
             if (exiftagstable != null)
             {
                 css = GetEXIF_TagsCSS(exiftagstable, Namespace);
-                //tables.Remove(exiftagstable);
             }
-             
+
             foreach (HTML_TABLE enumtable in tables)
             {
-                if(enumtable.CLASSATTR == "enum")
+                if (enumtable.CLASSATTR == "enum")
                     css += GetEnumCSS(enumtable);
             }
             css = css.TrimEnd();
             //if(!css.EndsWith('}'))
-            css += Environment.NewLine+'}';//FRED close out the namespace declaration
-            
+            css += Environment.NewLine + '}';//FRED close out the namespace declaration
+
             File.WriteAllText(OUTPUTFILE, css);
         }
-
         private static string GetEnumCSS(HTML_TABLE enumtable)
         {
             ENUM anemun = new(enumtable);
@@ -555,6 +561,10 @@ namespace GotoImgLocation
 
         public ENUM(HTML_TABLE html_table)
         {
+            //string existingenums = "";
+            if (html_table.TITLEATTR == "EXIF Compression Values")
+            {
+            }
             NAME = html_table.TITLEATTR.Replace(" ", "_");
             foreach (TABLEROW tablerow in html_table.ROWS)
             {
@@ -564,8 +574,8 @@ namespace GotoImgLocation
                 else 
                 {
                     //var duplicate = ENUMDAUMs.Find(e => e.NAME == enumdatum.NAME && e.INTVALUE == enumdatum.INTVALUE);
-                    ENUMERATION? duplicate = ENUMDAUMs.Find(enumdatum.IdenticalTo);
-                    if (duplicate == null) //FRED no exact duplicate found so resolve by name, otherwise skip it.
+                    ENUMERATION? exactduplicate = ENUMDAUMs.Find(enumdatum.IdenticalTo);
+                    if (exactduplicate == null) //FRED no exact duplicate found so resolve by name, otherwise skip it.
                     {
                         enumdatum.DeconflictName();
                         ENUMDAUMs.Add(enumdatum);
@@ -598,8 +608,8 @@ string ret = $@"
 
             return ret;
         }
-
-        private class ENUMERATION //: IEquatable<ENUMERATION>
+        [DebuggerDisplay("{NAME}={INTVALUE},")]
+        private class ENUMERATION : IEquatable<ENUMERATION>
         {
             private static readonly char[] ILLEGALCHARS =
             [
@@ -611,7 +621,11 @@ string ret = $@"
                 '/',
                 ','
             ];
-
+            public override string ToString()
+            {
+                string str = $"{this.NAME}={INTVALUE},{Environment.NewLine}";
+                return str;
+            }
             public int INTVALUE { get; private set; }
             public string NAME { get; private set; }
             public ENUMERATION(TABLEROW tablerow)

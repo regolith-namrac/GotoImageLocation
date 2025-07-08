@@ -19,6 +19,7 @@
 
   <ItemGroup>
     <Compile Remove="ExifHexTags.cs" />
+    <Compile Remove="ExifHexTagsandEnums%280%29.cs" />
     <Compile Remove="WebPWrapper.cs" />
   </ItemGroup>
 
