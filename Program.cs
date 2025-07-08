@@ -13,8 +13,8 @@ namespace GotoImgLocation
         static void Main()
         {
             //string outputfile = @"C:\Users\geno\source\repos\GotoImgLocation\ExifHexTagsandEnums.cs";
-            //string tagsfile   = @"C:\Users\geno\source\repos\GotoImgLocation\page2parse.html";
-            //ExifHexTagsBuilder test = new(inputfile: tagsfile, outputfile,overwriteexisting:true);
+            //string tagsfile = @"C:\Users\geno\source\repos\GotoImgLocation\page2parse.html";
+            //ExifHexTagsBuilder test = new(inputfile: tagsfile, outputfile, overwriteexisting: true);
             //test.WriteCSS();
 
             // To customize application configuration such as set high DPI settings or default font,

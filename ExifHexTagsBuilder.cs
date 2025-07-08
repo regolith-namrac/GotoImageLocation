@@ -5,6 +5,7 @@
 
 
 
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Configuration;
@@ -27,6 +28,8 @@ namespace GotoImgLocation
         private const string SingleLine_HTMLRowPattern = @"\s*<tr\b[^>]*>(.*?)<\/tr>";
         private const string HTML_ElementsPattern = @"<[^>]*>";
         private readonly string OUTPUTFILE="", INPUTFILE="";
+
+        public static bool SKIPCONFLICTIONS { get; private set; } = true;
 
         public ExifHexTagsBuilder(string inputfile, string outputfile, bool overwriteexisting)
         {
@@ -64,7 +67,7 @@ namespace GotoImgLocation
         }
         private static string GetEnumCSS(HTML_TABLE enumtable)
         {
-            ENUM anemun = new(enumtable);
+            ENUM anemun = new(enumtable, ExifHexTagsBuilder.SKIPCONFLICTIONS);
             string css = anemun.ToCSS("\t\t");
             return css;
         }
@@ -559,7 +562,7 @@ namespace GotoImgLocation
         public string NAME { get; } = "unnamed, so far!";
         private readonly List<ENUMERATION> ENUMDAUMs = [];
 
-        public ENUM(HTML_TABLE html_table)
+        public ENUM(HTML_TABLE html_table, bool skipconflictions)
         {
             //string existingenums = "";
             if (html_table.TITLEATTR == "EXIF Compression Values")
@@ -569,9 +572,9 @@ namespace GotoImgLocation
             foreach (TABLEROW tablerow in html_table.ROWS)
             {
                 ENUMERATION enumdatum = new(tablerow);
-                if (!ENUMDAUMs.Contains(enumdatum))//FRED already named...
+                if (!ENUMDAUMs.Contains(enumdatum))//FRED Looks only @NAME not INTVALUE already named...
                     ENUMDAUMs.Add(enumdatum);
-                else 
+                else if(!skipconflictions)//FRED if same as an existing name, then resolve the confliction below. If identical to existing then skip it.
                 {
                     //var duplicate = ENUMDAUMs.Find(e => e.NAME == enumdatum.NAME && e.INTVALUE == enumdatum.INTVALUE);
                     ENUMERATION? exactduplicate = ENUMDAUMs.Find(enumdatum.IdenticalTo);
@@ -585,7 +588,10 @@ namespace GotoImgLocation
                         Debug.WriteLine($"Skipping {enumdatum} since it exactly duplicates another!");
                     }
                 }
-
+                else
+                {
+                    Debug.WriteLine($"Skipping {enumdatum.NAME} since it isalready used!");
+                }
             }
         }
 
@@ -611,6 +617,7 @@ string ret = $@"
         [DebuggerDisplay("{NAME}={INTVALUE},")]
         private class ENUMERATION : IEquatable<ENUMERATION>
         {
+            //public override bool Equals(object? obj) => Equals(obj as ENUMERATION);
             private static readonly char[] ILLEGALCHARS =
             [
                 '-',
@@ -663,16 +670,6 @@ string ret = $@"
                 return ret;
             }
 
-            public bool Equals(ENUMERATION? other)
-            {
-                bool equal =false;//FRED until other is proven != null
-                if (((other is not null)))
-                {
-                    equal = (this.NAME == other.NAME);// || this.IntValue == other.IntValue);
-                }
-
-                return equal;
-            }
 
             internal void DeconflictName()
             {
@@ -684,6 +681,26 @@ string ret = $@"
                 bool identical = NAME == e.NAME && INTVALUE == e.INTVALUE;
                 return identical;
             }
+
+
+            public override int GetHashCode()
+            {
+                int hc = ToString().GetHashCode();
+                return hc;
+            }
+
+            public bool Equals(ENUMERATION? other)
+            {
+                bool equal = false;//FRED until other is proven != null
+                if (((other is not null)))
+                {
+                    equal = (this.NAME == other.NAME);// || this.IntValue == otherenum.IntValue);
+                }
+
+                return equal;
+            }
+
+            public override bool Equals(object? obj) => base.Equals(obj as ENUMERATION);
         }
     }
 }
