@@ -52,6 +52,8 @@ namespace GotoImgLocation
         private static readonly string m_tempFolder = Path.GetTempPath();
 
         private const string KMLTEMPPATHNAME = "GotoPlacemark.kml";
+        private const string UNTITLEDPHOTO = "Untitled Photo";
+
         private double ImgLat { get; set; }
         private double ImgLon { get; set; }
 
@@ -76,10 +78,10 @@ namespace GotoImgLocation
         private string Placemarklablehtmlcolor = KMLOptions.PlacemarkLablehtmlcolor;
         private decimal linetogroundwidth = KMLOptions.Linetogroundwidth;
         private decimal iconheightAGL = KMLOptions.IconheightAGL;
-        private string PhotoTitle = "Untitled Photo";
+        private string PhotoTitle = UNTITLEDPHOTO;
 #pragma warning restore IDE0044 // Add readonly modifier
         private int ImageWidth = -1;
-        private int ImageHeight= -1;
+        private int ImageHeight = -1;
         private string? EXIFFIELD_Make = null, EXIFFIELD_MODEL = null, EXIFFIELD_software = null;
         #endregion vars used in KML generation
 
@@ -257,6 +259,7 @@ namespace GotoImgLocation
 
         private void ProcessImageFile(string pathname)
         {
+            PhotoTitle = UNTITLEDPHOTO;
             this.ImageWidth = this.ImageHeight = -1;
             String prefix = "ImageURL: ";
             if (ImgURL.Tag != null)
@@ -274,7 +277,6 @@ namespace GotoImgLocation
                 ImageWidth = IFD0.GetInt32(ExifDirectoryBase.TagImageWidth);// tagtype);
                 ImageHeight = IFD0.GetInt32(ExifDirectoryBase.TagImageHeight);// tagtype);
             }
-            
             if (IFD0 != null)
             {
                 EXIFFIELD_Make = IFD0.GetDescription(ExifDirectoryBase.TagMake);
@@ -282,16 +284,19 @@ namespace GotoImgLocation
                 EXIFFIELD_software = IFD0.GetDescription(ExifDirectoryBase.TagSoftware);
                 string? exifimagedescriptiion = IFD0.GetDescription(ExifDirectoryBase.TagImageDescription);
                 if (!String.IsNullOrEmpty(exifimagedescriptiion))
-                    this.PhotoTitle = exifimagedescriptiion;
+                    PhotoTitle = exifimagedescriptiion;
+
+                ushort raworientation = IFD0.GetUInt16(ExifDirectoryBase.TagOrientation);
+                RotateAsNeeded(pathname, raworientation);
             }
 
 
 #pragma warning disable CS8604 // Possible null reference argument.
             MetadataExtractor.Directory? ExifIFD = dirs.GettheNamedDir("Exif SubIFD");
 #pragma warning disable CS8600 // Converting null literal or possible null value to non-nullable type.
-            string formater = takenLBL.Tag==null?"Taken: {0}": takenLBL.Tag.ToString();
+            string formater = takenLBL.Tag == null ? "Taken: {0}" : takenLBL.Tag.ToString();
 #pragma warning restore CS8600 // Converting null literal or possible null value to non-nullable type.
-            if (ExifIFD != null )
+            if (ExifIFD != null)
             {
                 string datetaken = GetExifTakenDate(dir: ExifIFD);
                 takenLBL.Text = string.Format(formater, datetaken);
@@ -312,46 +317,34 @@ namespace GotoImgLocation
                 LatLon.Text = "Image has no GPS metadata (did it come from a FB post?)";
             }
             gotocameraLocationBTN.Enabled = !String.IsNullOrEmpty(LatLon.Text);
-            MetadataExtractor.Directory? IFDO = dirs.GettheNamedDir("Exif IFD0");
-            if (IFDO != null)
-            {
-                EXIF_ORIENTATIONS orientation = EXIF_ORIENTATIONS.Horizontal_normal;
-                if (IFDO.TryGetUInt16(ExifDirectoryBase.TagOrientation, out ushort raworientation))
-                    orientation = (EXIF_ORIENTATIONS)raworientation;
-                //var Orientation = IFDO.GetDescriptionFor("Orientation");
-                if (orientation > EXIF_ORIENTATIONS.Horizontal_normal)
-                {
-                    Image img = Bitmap.FromFile(pathname);
-                    img.RotateFlip(orientation);
-                    pictureBox1.Image = img;
-
-                    ImgURL.Text = $"{prefix} {pathname}";
-                }
-                else
-                {
-                    pictureBox1.ImageLocation = pathname;
-                }
-            }
-            else
-            {
-                pictureBox1.ImageLocation = pathname;
-            }
-            string tttext = "";
+            string tooltiptext = "";
 #pragma warning disable CS8604 // Possible null reference argument.
             if (ImageWidth > 0 && ImageHeight > 0)
             {
-                tttext = CreateToolTipText(Environment.NewLine, ImageWidth.ToString(), ImageHeight.ToString(), EXIFFIELD_software, EXIFFIELD_Make, EXIFFIELD_MODEL);
+                tooltiptext = CreateToolTipText(Environment.NewLine, ImageWidth.ToString(), ImageHeight.ToString(), EXIFFIELD_software, EXIFFIELD_Make, EXIFFIELD_MODEL);
             }
             else if (pictureBox1.Image != null)
             {
                 //toolTip1.SetToolTip(pictureBox1, $"{pictureBox1.Image.Width}px x {pictureBox1.Image.Height}px{Environment.NewLine}Created/Edited with {EXIFFIELD_software}");
-                tttext = CreateToolTipText(Environment.NewLine, pictureBox1.Image.Width.ToString(), pictureBox1.Image.Height.ToString(), EXIFFIELD_software, EXIFFIELD_Make, EXIFFIELD_MODEL);
+                tooltiptext = CreateToolTipText(Environment.NewLine, pictureBox1.Image.Width.ToString(), pictureBox1.Image.Height.ToString(), EXIFFIELD_software, EXIFFIELD_Make, EXIFFIELD_MODEL);
             }
-#pragma warning restore CS8604 // Possible null reference argument.
 
-            toolTip1.SetToolTip(pictureBox1, tttext);
+            toolTip1.SetToolTip(pictureBox1, tooltiptext);
+        }
 
+        private void RotateAsNeeded(string pathname, ushort raworientation)
+        {
+            EXIF_ORIENTATIONS orientation = (EXIF_ORIENTATIONS)raworientation;// EXIF_ORIENTATIONS.Horizontal_normal;
+            if (orientation > EXIF_ORIENTATIONS.Horizontal_normal)
+            {
+                Image img = Bitmap.FromFile(pathname);
+                img.RotateFlip(orientation);
+                pictureBox1.Image = img;
 
+                ImgURL.Text = pathname;
+            }
+            else//use the file with the unrotated image...
+                pictureBox1.ImageLocation = pathname;
         }
 
         private static string CreateToolTipText(params string[] exiffilelds)
@@ -422,17 +415,14 @@ namespace GotoImgLocation
 
         private void GotoCameraLocationBTN_Click(object sender, EventArgs e)
         {
-            //TODO use PhotoTitle for the kmlDocumentName
             string kml = Insertallvariables(PhotoTitle, PhotoTitle, linetogroundhtmlcolor, Placemarklablehtmlcolor, linetogroundwidth, iconheightAGL, ImgLon, ImgLat);
-            //string kml = Insertallvariables(kmldocumentName, PhotoTitle, linetogroundhtmlcolor, Placemarklablehtmlcolor, linetogroundwidth, iconheightAGL, ImgLon, ImgLat);
             kml = kml.Replace("{ImgLon}", ImgLon.ToString("G8")).Replace("{ImgLat}", ImgLat.ToString("G8"));
             System.IO.File.WriteAllText(KMLTEMPPATHNAME, kml);
-            //string fullkmlfile = Path.GetFullPath(KMLTEMPPATHNAME);
             string GEEXE = @"C:\Program Files\Google\Google Earth Pro\client\googleearth.exe";
             Process.Start(GEEXE, Path.GetFullPath(KMLTEMPPATHNAME));
         }
 
-        private static string Insertallvariables(string kmldocumentName, string PhotoTitle,string linetogroundhtmlcolor, string lablehtmlcolor, decimal linetogroundwidth, decimal iconheightAGL, double imglon, double imglat)
+        private static string Insertallvariables(string kmldocumentName, string PhotoTitle, string linetogroundhtmlcolor, string lablehtmlcolor, decimal linetogroundwidth, decimal iconheightAGL, double imglon, double imglat)
         {
             //KML uses aabbggrr not windowsstyle aarrggbb!!
             linetogroundhtmlcolor = linetogroundhtmlcolor.ToKMLcolor();
@@ -521,6 +511,12 @@ namespace GotoImgLocation
             {
                 ProcessImageFile(fod.FileName);
             }
+        }
+
+        private void Form1_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.KeyCode == Keys.F5 && !String.IsNullOrEmpty(WorkingImagefile))
+                ProcessImageFile(WorkingImagefile);
         }
     }
 

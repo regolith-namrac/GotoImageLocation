@@ -55,9 +55,10 @@
             // pictureBox1
             // 
             pictureBox1.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-            pictureBox1.Location = new Point(12, 81);
+            pictureBox1.Location = new Point(17, 135);
+            pictureBox1.Margin = new Padding(4, 5, 4, 5);
             pictureBox1.Name = "pictureBox1";
-            pictureBox1.Size = new Size(776, 342);
+            pictureBox1.Size = new Size(1109, 570);
             pictureBox1.SizeMode = PictureBoxSizeMode.Zoom;
             pictureBox1.TabIndex = 0;
             pictureBox1.TabStop = false;
@@ -66,9 +67,10 @@
             // LatLon
             // 
             LatLon.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-            LatLon.Location = new Point(12, 63);
+            LatLon.Location = new Point(17, 105);
+            LatLon.Margin = new Padding(4, 0, 4, 0);
             LatLon.Name = "LatLon";
-            LatLon.Size = new Size(776, 15);
+            LatLon.Size = new Size(1109, 25);
             LatLon.TabIndex = 1;
             LatLon.Text = "LatLon";
             LatLon.TextAlign = ContentAlignment.TopCenter;
@@ -76,9 +78,10 @@
             // 
             // gotocameraLocationBTN
             // 
-            gotocameraLocationBTN.Location = new Point(12, 27);
+            gotocameraLocationBTN.Location = new Point(17, 45);
+            gotocameraLocationBTN.Margin = new Padding(4, 5, 4, 5);
             gotocameraLocationBTN.Name = "gotocameraLocationBTN";
-            gotocameraLocationBTN.Size = new Size(75, 23);
+            gotocameraLocationBTN.Size = new Size(107, 38);
             gotocameraLocationBTN.TabIndex = 2;
             gotocameraLocationBTN.Text = "Open in GE";
             toolTip1.SetToolTip(gotocameraLocationBTN, "The camera's location");
@@ -88,9 +91,10 @@
             // takenLBL
             // 
             takenLBL.AutoSize = true;
-            takenLBL.Location = new Point(12, 63);
+            takenLBL.Location = new Point(17, 105);
+            takenLBL.Margin = new Padding(4, 0, 4, 0);
             takenLBL.Name = "takenLBL";
-            takenLBL.Size = new Size(59, 15);
+            takenLBL.Size = new Size(90, 25);
             takenLBL.TabIndex = 3;
             takenLBL.Tag = "Taken: {0}";
             takenLBL.Text = "datetaken";
@@ -98,19 +102,22 @@
             // ImgURL
             // 
             ImgURL.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-            ImgURL.Location = new Point(12, 426);
+            ImgURL.Location = new Point(17, 710);
+            ImgURL.Margin = new Padding(4, 0, 4, 0);
             ImgURL.Name = "ImgURL";
-            ImgURL.Size = new Size(776, 23);
+            ImgURL.Size = new Size(1109, 38);
             ImgURL.TabIndex = 4;
             ImgURL.Tag = "ImgURL:";
             ImgURL.TextAlign = ContentAlignment.BottomCenter;
             // 
             // menuStrip1
             // 
+            menuStrip1.ImageScalingSize = new Size(24, 24);
             menuStrip1.Items.AddRange(new ToolStripItem[] { fileToolStripMenuItem, toolsToolStripMenuItem, helpToolStripMenuItem });
             menuStrip1.Location = new Point(0, 0);
             menuStrip1.Name = "menuStrip1";
-            menuStrip1.Size = new Size(800, 24);
+            menuStrip1.Padding = new Padding(9, 3, 0, 3);
+            menuStrip1.Size = new Size(1143, 35);
             menuStrip1.TabIndex = 5;
             menuStrip1.Text = "menuStrip1";
             // 
@@ -118,7 +125,7 @@
             // 
             fileToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { openToolStripMenuItem, toolStripSeparator });
             fileToolStripMenuItem.Name = "fileToolStripMenuItem";
-            fileToolStripMenuItem.Size = new Size(37, 20);
+            fileToolStripMenuItem.Size = new Size(54, 29);
             fileToolStripMenuItem.Text = "&File";
             // 
             // openToolStripMenuItem
@@ -127,26 +134,26 @@
             openToolStripMenuItem.ImageTransparentColor = Color.Magenta;
             openToolStripMenuItem.Name = "openToolStripMenuItem";
             openToolStripMenuItem.ShortcutKeys = Keys.Control | Keys.O;
-            openToolStripMenuItem.Size = new Size(180, 22);
+            openToolStripMenuItem.Size = new Size(270, 34);
             openToolStripMenuItem.Text = "&Open";
             openToolStripMenuItem.Click += OpenToolStripMenuItem_Click;
             // 
             // toolStripSeparator
             // 
             toolStripSeparator.Name = "toolStripSeparator";
-            toolStripSeparator.Size = new Size(177, 6);
+            toolStripSeparator.Size = new Size(267, 6);
             // 
             // toolsToolStripMenuItem
             // 
             toolsToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { customizeToolStripMenuItem });
             toolsToolStripMenuItem.Name = "toolsToolStripMenuItem";
-            toolsToolStripMenuItem.Size = new Size(47, 20);
+            toolsToolStripMenuItem.Size = new Size(69, 29);
             toolsToolStripMenuItem.Text = "&Tools";
             // 
             // customizeToolStripMenuItem
             // 
             customizeToolStripMenuItem.Name = "customizeToolStripMenuItem";
-            customizeToolStripMenuItem.Size = new Size(193, 22);
+            customizeToolStripMenuItem.Size = new Size(291, 34);
             customizeToolStripMenuItem.Text = "KML Output &Options...";
             customizeToolStripMenuItem.Click += CustomizeToolStripMenuItem_Click;
             // 
@@ -154,44 +161,44 @@
             // 
             helpToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { contentsToolStripMenuItem, indexToolStripMenuItem, searchToolStripMenuItem, toolStripSeparator5, aboutToolStripMenuItem });
             helpToolStripMenuItem.Name = "helpToolStripMenuItem";
-            helpToolStripMenuItem.Size = new Size(44, 20);
+            helpToolStripMenuItem.Size = new Size(65, 29);
             helpToolStripMenuItem.Text = "&Help";
             // 
             // contentsToolStripMenuItem
             // 
             contentsToolStripMenuItem.Name = "contentsToolStripMenuItem";
-            contentsToolStripMenuItem.Size = new Size(180, 22);
+            contentsToolStripMenuItem.Size = new Size(185, 34);
             contentsToolStripMenuItem.Text = "&Contents";
             // 
             // indexToolStripMenuItem
             // 
             indexToolStripMenuItem.Name = "indexToolStripMenuItem";
-            indexToolStripMenuItem.Size = new Size(180, 22);
+            indexToolStripMenuItem.Size = new Size(185, 34);
             indexToolStripMenuItem.Text = "&Index";
             // 
             // searchToolStripMenuItem
             // 
             searchToolStripMenuItem.Name = "searchToolStripMenuItem";
-            searchToolStripMenuItem.Size = new Size(180, 22);
+            searchToolStripMenuItem.Size = new Size(185, 34);
             searchToolStripMenuItem.Text = "&Search";
             // 
             // toolStripSeparator5
             // 
             toolStripSeparator5.Name = "toolStripSeparator5";
-            toolStripSeparator5.Size = new Size(177, 6);
+            toolStripSeparator5.Size = new Size(182, 6);
             // 
             // aboutToolStripMenuItem
             // 
             aboutToolStripMenuItem.Name = "aboutToolStripMenuItem";
-            aboutToolStripMenuItem.Size = new Size(180, 22);
+            aboutToolStripMenuItem.Size = new Size(185, 34);
             aboutToolStripMenuItem.Text = "&About...";
             // 
             // Form1
             // 
             AllowDrop = true;
-            AutoScaleDimensions = new SizeF(7F, 15F);
+            AutoScaleDimensions = new SizeF(10F, 25F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(800, 450);
+            ClientSize = new Size(1143, 750);
             Controls.Add(ImgURL);
             Controls.Add(takenLBL);
             Controls.Add(gotocameraLocationBTN);
@@ -199,13 +206,16 @@
             Controls.Add(pictureBox1);
             Controls.Add(menuStrip1);
             DoubleBuffered = true;
+            KeyPreview = true;
             MainMenuStrip = menuStrip1;
+            Margin = new Padding(4, 5, 4, 5);
             Name = "Form1";
             Text = "Form1";
             WindowState = FormWindowState.Maximized;
             DragDrop += Form1_DragDrop;
             DragEnter += Form1_DragEnter;
             Paint += Form1_Paint;
+            KeyDown += Form1_KeyDown;
             ((System.ComponentModel.ISupportInitialize)pictureBox1).EndInit();
             menuStrip1.ResumeLayout(false);
             menuStrip1.PerformLayout();
