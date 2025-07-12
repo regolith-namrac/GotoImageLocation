@@ -48,6 +48,7 @@
             searchToolStripMenuItem = new ToolStripMenuItem();
             toolStripSeparator5 = new ToolStripSeparator();
             aboutToolStripMenuItem = new ToolStripMenuItem();
+            createTourFromImagesToolStripMenuItem = new ToolStripMenuItem();
             ((System.ComponentModel.ISupportInitialize)pictureBox1).BeginInit();
             menuStrip1.SuspendLayout();
             SuspendLayout();
@@ -123,7 +124,7 @@
             // 
             // fileToolStripMenuItem
             // 
-            fileToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { openToolStripMenuItem, toolStripSeparator });
+            fileToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { openToolStripMenuItem, toolStripSeparator, createTourFromImagesToolStripMenuItem });
             fileToolStripMenuItem.Name = "fileToolStripMenuItem";
             fileToolStripMenuItem.Size = new Size(54, 29);
             fileToolStripMenuItem.Text = "&File";
@@ -134,14 +135,14 @@
             openToolStripMenuItem.ImageTransparentColor = Color.Magenta;
             openToolStripMenuItem.Name = "openToolStripMenuItem";
             openToolStripMenuItem.ShortcutKeys = Keys.Control | Keys.O;
-            openToolStripMenuItem.Size = new Size(270, 34);
+            openToolStripMenuItem.Size = new Size(321, 34);
             openToolStripMenuItem.Text = "&Open";
             openToolStripMenuItem.Click += OpenToolStripMenuItem_Click;
             // 
             // toolStripSeparator
             // 
             toolStripSeparator.Name = "toolStripSeparator";
-            toolStripSeparator.Size = new Size(267, 6);
+            toolStripSeparator.Size = new Size(318, 6);
             // 
             // toolsToolStripMenuItem
             // 
@@ -193,6 +194,13 @@
             aboutToolStripMenuItem.Size = new Size(185, 34);
             aboutToolStripMenuItem.Text = "&About...";
             // 
+            // createTourFromImagesToolStripMenuItem
+            // 
+            createTourFromImagesToolStripMenuItem.Name = "createTourFromImagesToolStripMenuItem";
+            createTourFromImagesToolStripMenuItem.Size = new Size(321, 34);
+            createTourFromImagesToolStripMenuItem.Text = "Create Tour from images...";
+            createTourFromImagesToolStripMenuItem.Click += CreateTourFromImagesToolStripMenuItem_Click;
+            // 
             // Form1
             // 
             AllowDrop = true;
@@ -243,5 +251,6 @@
         private ToolStripMenuItem searchToolStripMenuItem;
         private ToolStripSeparator toolStripSeparator5;
         private ToolStripMenuItem aboutToolStripMenuItem;
+        private ToolStripMenuItem createTourFromImagesToolStripMenuItem;
     }
 }

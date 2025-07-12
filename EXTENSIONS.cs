@@ -21,6 +21,20 @@ namespace GotoImgLocation
 
     public static class StringExtension
     {
+        public static bool EndsWithAny(this string self, params string[] endtargets)
+        {
+            bool endswithone = false;
+            foreach (string target in endtargets)
+            {
+                if (self.EndsWith(target))
+                {
+                    endswithone = true;
+                    break;
+                }
+            }
+
+            return endswithone;
+        }
         public static string ReplaceAllWith(this string self, char[]targets, char replacement)
         {
             string working = self;

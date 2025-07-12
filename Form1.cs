@@ -7,9 +7,12 @@ using System.Diagnostics.Eventing.Reader;
 using System.DirectoryServices;
 using System.Drawing;
 using System.Drawing.Imaging;
+using System.IO;
 using System.Net;
+using System.Reflection.Metadata.Ecma335;
 using System.Runtime.InteropServices;
 using System.Runtime.Serialization;
+using System.Security.AccessControl;
 using System.Security.Policy;
 using System.Text;
 using System.Windows.Forms;
@@ -25,6 +28,8 @@ using static System.Net.Mime.MediaTypeNames;
 using static System.Net.WebRequestMethods;
 using static System.Windows.Forms.LinkLabel;
 
+using Directory = System.IO.Directory;
+using File = System.IO.File;
 using Image = System.Drawing.Image;
 /// <summary>
 /// https://exiftool.org/TagNames/EXIF.html#:~:text=0x0112,Orientation
@@ -52,7 +57,7 @@ namespace GotoImgLocation
         private static readonly string m_tempFolder = Path.GetTempPath();
 
         private const string KMLTEMPPATHNAME = "GotoPlacemark.kml";
-        private const string UNTITLEDPHOTO = "Untitled Photo";
+        public const string UNTITLEDPHOTO = "Untitled Photo";
 
         private double ImgLat { get; set; }
         private double ImgLon { get; set; }
@@ -518,7 +523,57 @@ namespace GotoImgLocation
             if (e.KeyCode == Keys.F5 && !String.IsNullOrEmpty(WorkingImagefile))
                 ProcessImageFile(WorkingImagefile);
         }
-    }
 
+        private void CreateTourFromImagesToolStripMenuItem_Click(object? sender = null, EventArgs? e = null)
+        {
+            FolderBrowserDialog dlg = new()
+            {
+                Description = "Select the directory with the GPSMetaData containing imagefile to use for a Google Earth Tour."
+            };
+            if (dlg.ShowDialog() == DialogResult.OK)
+            {
+                List<GPSIMAGEFILE> gpsimages = GetQualifyingImages(dlg.SelectedPath);
+                SortImageFiles(gpsimages);
+                List<string> PMs = CreatePlacemarks(gpsimages);
+            }
+        }
+
+        private static List<string> CreatePlacemarks(List<GPSIMAGEFILE> gpsimages)
+        {
+            List<string> PMs = new(gpsimages.Count);
+            int pmid = 0;
+            foreach (GPSIMAGEFILE gpsimage in gpsimages)
+            {
+                PMs.Add(gpsimage.TOKMLPlacemark(++pmid, imgoverlay: false));
+            }
+
+            return PMs;
+        }
+
+        /// <summary>
+        /// sorts by the datetaked
+        /// </summary>
+        /// <param name="gpsimages"></param>
+        /// <exception cref="NotImplementedException"></exception>
+        private static void SortImageFiles(List<GPSIMAGEFILE> gpsimages)
+        {
+            gpsimages.Sort();// (left,  right) => left.TAKEN?.CompareTo(right.TAKEN));
+        }
+
+        private static List<GPSIMAGEFILE> GetQualifyingImages(string sourceDirectory)
+        {
+            List<GPSIMAGEFILE> qaulifieds = [];
+            IEnumerable<string> files = Directory.EnumerateFiles(sourceDirectory, "*.*");
+            foreach (string file in files)
+            {
+                GPSIMAGEFILE imagefile = new(file);
+                    if (imagefile.GPSLOCATION != null)
+                    qaulifieds.Add(imagefile);
+            }
+
+            return qaulifieds;
+        }
+
+    }
 }
 
