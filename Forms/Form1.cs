@@ -552,7 +552,7 @@ namespace GotoImgLocation
             int pmid = 0;
             foreach (GPSIMAGEFILE gpsimage in gpsimages)
             {
-                PMs.Add(gpsimage.TOKMLPlacemark(++pmid,squaredim:500, imgoverlay: false));
+                PMs.Add(gpsimage.TOKMLPlacemark(++pmid,squaredim:null, imgoverlay: false));
             }
 
             return PMs;
