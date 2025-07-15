@@ -137,6 +137,15 @@ namespace GotoImgLocation
 
             element.style.width = existingeimension;
             element.style.height = existingeimension;
+            FitWindowtoElement(contentElement);
+        }}
+        function FitWindowtoElement(contentElement)
+        {{
+            var contentWidth = contentElement.offsetWidth;
+            var contentHeight = contentElement.offsetHeight;
+            var decorationWidth = window.outerWidth - window.innerWidth;
+            var decorationHeight = window.outerHeight - window.innerHeight;
+            window.resizeTo(contentWidth + decorationWidth, contentHeight + decorationHeight);
         }}
       </script >      
     ]]>";
