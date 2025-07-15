@@ -79,6 +79,7 @@ namespace GotoImgLocation
         private COMPASSNEEDLE? CompassNeedle = null;
         #region vars used in KML generation
         private readonly string kmldocumentName = KMLOptions.KmldocumentName;
+        private readonly string GEEXE = @"C:\Program Files\Google\Google Earth Pro\client\googleearth.exe";
         private string linetogroundhtmlcolor = KMLOptions.Linetogroundhtmlcolor;
         private string Placemarklablehtmlcolor = KMLOptions.PlacemarkLablehtmlcolor;
         private decimal linetogroundwidth = KMLOptions.Linetogroundwidth;
@@ -423,7 +424,6 @@ namespace GotoImgLocation
             string kml = Insertallvariables(PhotoTitle, PhotoTitle, linetogroundhtmlcolor, Placemarklablehtmlcolor, linetogroundwidth, iconheightAGL, ImgLon, ImgLat);
             kml = kml.Replace("{ImgLon}", ImgLon.ToString("G8")).Replace("{ImgLat}", ImgLat.ToString("G8"));
             System.IO.File.WriteAllText(KMLTEMPPATHNAME, kml);
-            string GEEXE = @"C:\Program Files\Google\Google Earth Pro\client\googleearth.exe";
             Process.Start(GEEXE, Path.GetFullPath(KMLTEMPPATHNAME));
         }
 
@@ -526,16 +526,24 @@ namespace GotoImgLocation
 
         private void CreateTourFromImagesToolStripMenuItem_Click(object? sender = null, EventArgs? e = null)
         {
-            FolderBrowserDialog dlg = new()
+            string imagefolder = "";
+#if DEBUG
+            imagefolder = @"C:\Users\geno\OneDrive\Pictures\Camera imports\2025-07-11";
+#endif
+            if (String.IsNullOrEmpty(imagefolder))
             {
-                Description = "Select the directory with the GPSMetaData containing imagefile to use for a Google Earth Tour."
-            };
-            if (dlg.ShowDialog() == DialogResult.OK)
-            {
-                List<GPSIMAGEFILE> gpsimages = GetQualifyingImages(dlg.SelectedPath);
-                SortImageFiles(gpsimages);
-                List<string> PMs = CreatePlacemarks(gpsimages);
+                FolderBrowserDialog dlg = new()
+                {
+                    Description = "Select the directory with the GPSMetaData containing imagefile to use for a Google Earth Tour."
+                };
+                if (dlg.ShowDialog() == DialogResult.OK)
+                {
+                    imagefolder = dlg.SelectedPath;
+                }
             }
+            List<GPSIMAGEFILE> gpsimages = GetQualifyingImages(imagefolder);
+            SortImageFiles(gpsimages);
+            List<string> PMs = CreatePlacemarks(gpsimages);
         }
 
         private static List<string> CreatePlacemarks(List<GPSIMAGEFILE> gpsimages)
@@ -544,7 +552,7 @@ namespace GotoImgLocation
             int pmid = 0;
             foreach (GPSIMAGEFILE gpsimage in gpsimages)
             {
-                PMs.Add(gpsimage.TOKMLPlacemark(++pmid, imgoverlay: false));
+                PMs.Add(gpsimage.TOKMLPlacemark(++pmid,squaredim:500, imgoverlay: false));
             }
 
             return PMs;
@@ -567,13 +575,124 @@ namespace GotoImgLocation
             foreach (string file in files)
             {
                 GPSIMAGEFILE imagefile = new(file);
-                    if (imagefile.GPSLOCATION != null)
+                if (imagefile.GPSLOCATION != null)
                     qaulifieds.Add(imagefile);
+                //else
+                //{
+                //    Debug.WriteLine($"{file} does not contain GPSdata!!");
+                //}
             }
 
             return qaulifieds;
         }
 
+        private void CreateAGoogleEarthFolderFromLocalToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            string imagefolder = "";
+#if DEBUG
+            imagefolder = @"C:\Users\geno\OneDrive\Pictures\Camera imports\2025-07-11";
+#endif            
+            if (String.IsNullOrEmpty(imagefolder))
+            {
+                FolderBrowserDialog dlg = new()
+                {
+                    Description = "Select the directory with the GPSMetaData containing imagefile to use for a Google Earth Tour."
+                };
+                if (dlg.ShowDialog() == DialogResult.OK)
+                {
+                    imagefolder = dlg.SelectedPath;
+                }
+            }
+            List<GPSIMAGEFILE> gpsimages = GetQualifyingImages(imagefolder);
+            SortImageFiles(gpsimages);//FRED by dateTaken
+
+            string folder = CreatePlacemarksFolder(gpsimages, folderid: imagefolder.GetLeafFolderName(), foldername: null);
+            string kml = $@"<?xml version=""1.0"" encoding=""UTF-8""?>
+<kml xmlns='http://www.opengis.net/kml/2.2' xmlns:gx='http://www.google.com/kml/ext/2.2' xmlns:kml='http://www.opengis.net/kml/2.2' xmlns:atom='http://www.w3.org/2005/Atom'>
+{folder}
+</kml>";
+            string kmlfile = Path.Combine(imagefolder, "KMLFolder.kml");
+            File.WriteAllText(kmlfile, kml);
+            Thread.Sleep(10_000);
+            Process.Start(GEEXE, kmlfile);
+        }
+
+        private static string CreatePlacemarksFolder(List<GPSIMAGEFILE> gpsimages, object folderid, object? foldername = null)
+        {
+            foldername ??= folderid;
+
+            List<string> PMs = CreatePlacemarks(gpsimages);
+            string features = string.Join(Environment.NewLine, PMs);
+            string folder =
+$@"<Folder id=""{folderid}"">
+  <name>{foldername}</name> 
+  <visibility>1</visibility>
+  <open>1</open>            
+ <!-- <atom:author>Regolith.Namrac@gmail.com</atom:author>
+  <atom:link href="" ""/> >
+  <address>...</address>  
+  <xal:AddressDetails>...</xal:AddressDetails> 
+  <phoneNumber>...</phoneNumber>        
+  <Snippet maxLines=""2"">...</Snippet> 
+  <description>...</description>        
+  <AbstractView>...</AbstractView>      
+  <TimePrimitive>...</TimePrimitive>
+  <styleUrl>...</styleUrl>              
+  <StyleSelector>...</StyleSelector>
+  <Region>...</Region>
+  <Metadata>...</Metadata>              
+  <ExtendedData>...</ExtendedData>   -->
+
+  {features}
+</Folder>
+";
+            return folder;
+        }
+
+        private void CreateKLFolderOfGroundOverlaysFromImagesInFolderToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            string imagefolder = "";
+#if DEBUG
+            imagefolder = @"C:\Users\geno\OneDrive\Pictures\Camera imports\2025-07-11";
+#endif            
+            if (String.IsNullOrEmpty(imagefolder))
+            {
+                FolderBrowserDialog dlg = new()
+                {
+                    Description = "Select the directory with the GPSMetaData containing imagefile to use for a Google Earth Tour."
+                };
+                if (dlg.ShowDialog() == DialogResult.OK)
+                {
+                    imagefolder = dlg.SelectedPath;
+                }
+            }
+            List<GPSIMAGEFILE> gpsimages = GetQualifyingImages(imagefolder);
+            GPSIMAGEFILE.SORTBY = GPSIMAGEFILESORTKINDS.NONE;
+            SortImageFiles(gpsimages);//FRED by dateTaken
+
+            string folder = CreateOverlaysFolder(gpsimages, folderid: imagefolder.GetLeafFolderName(), foldername: null);
+        }
+
+        private static string CreateOverlaysFolder(List<GPSIMAGEFILE> gpsimages, string folderid, object? foldername)
+        {
+            foldername ??= folderid;
+            string overlays = "";
+            for (int i = 0; i < gpsimages.Count; i++)
+            {
+                overlays+= gpsimages[i].TOKMLGroundOverlay($"overlay#{i}");
+            }
+
+            string folder = $@"
+<Folder id=""{folderid}"">
+  <!-- inherited from Feature element -->
+  <name>{foldername}</name>                      <!-- string -->
+  <visibility>1</visibility>            <!-- boolean -->
+  <open>0</open>                        <!-- boolean -->
+  <!-- specific to Folder -->
+  {overlays}
+</Folder>";
+            return folder;
+        }
     }
 }
 

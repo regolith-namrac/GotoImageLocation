@@ -1,0 +1,13 @@
+﻿
+<Document>
+  <name>{TourName}</name>
+  <open>1</open>
+
+  <gx:Tour>
+    <name>Play me!</name>
+    <gx:Playlist>
+{gx:flytos}
+{gx:waits}
+
+    </gx:Playlist>
+  </gx:Tour>

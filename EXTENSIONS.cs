@@ -161,7 +161,14 @@ namespace GotoImgLocation
     }
     public static class EXTENSIONS
     {
-
+        public static string GetLeafFolderName(this string path)
+        {
+            string foldername = path;
+            string[] parts = path.Split(Path.DirectorySeparatorChar);
+            if (parts.Length > 1)
+                foldername = parts[^1].Trim();
+            return foldername;
+        }
         public static bool GetDataPresent(this IDataObject? self, string[] formats)
         {
             bool present = false;

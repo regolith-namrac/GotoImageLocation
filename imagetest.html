@@ -1,0 +1,32 @@
+<html>
+<head>
+    <title>NO TITLE</title>
+    <script>
+        function ToggleSize(element, desireddimension)
+        {
+            const actualWidth = element.naturalWidth;
+            const actualHeight = element.naturalHeight;
+            var existingeimension = element.style.width;
+            if (existingeimension == "")
+            {
+                existingeimension = desireddimension;
+                window.alert("Changing the image size to " + existingeimension + "X" + existingeimension);
+            }
+            else
+            {
+                existingeimension = "";//whacks it
+                window.alert("Changing the image size back to " + actualWidth + "X" + actualHeight);
+            }
+
+            element.style.width = existingeimension;
+            element.style.height = existingeimension;
+        }
+    </script>
+</head>
+<body>
+    <h3>Untitled Photo</h3>
+    <img src="file:///C:/Users/geno/OneDrive/Pictures/Camera imports/2025-07-11/20250710_082015.jpg" alt="the photo" style="image-orientation: from-image" onclick="ToggleSize(this,500)" />
+</body>
+</html>
+
+
