@@ -1,32 +1,6 @@
-using System;
-using System.Buffers.Text;
 using System.ComponentModel;
-using System.ComponentModel.Design;
 using System.Diagnostics;
-using System.Diagnostics.Eventing.Reader;
-using System.DirectoryServices;
-using System.Drawing;
 using System.Drawing.Imaging;
-using System.IO;
-using System.Net;
-using System.Reflection.Metadata.Ecma335;
-using System.Runtime.InteropServices;
-using System.Runtime.Serialization;
-using System.Security.AccessControl;
-using System.Security.Policy;
-using System.Text;
-using System.Windows.Forms;
-
-using MetadataExtractor;
-using MetadataExtractor.Formats.Exif;
-
-using Microsoft.VisualBasic.Devices;
-
-//using WebPWrapper;
-
-using static System.Net.Mime.MediaTypeNames;
-using static System.Net.WebRequestMethods;
-using static System.Windows.Forms.LinkLabel;
 
 using Directory = System.IO.Directory;
 using File = System.IO.File;
@@ -52,7 +26,8 @@ namespace GotoImgLocation
     }
     public partial class Form1 : Form
     {
-        private static readonly Stopwatch m_stopwatch = new();
+        //string openstreetmap = $"https://www.openstreetmap.org/search?query=38.909833%20N%2C%201.438667%20E#map=13/38.90994/1.43878";
+        //https://www.openstreetmap.org/#map={zoom}/{latitude}/{longitude}
         private static readonly HttpClient m_client = new();
         private static readonly string m_tempFolder = Path.GetTempPath();
 
@@ -74,7 +49,7 @@ namespace GotoImgLocation
                 DataFormats.UnicodeText,
         ];
         private string? WorkingImagefile = @"C:\Users\geno\OneDrive\Desktop\Sandia mountains\Meatthepeak.jpg";//"C:\Users\geno\OneDrive\Desktop\Sandia mountains\20250531_113047.jpg";
-        private MetadataExtractor.Directory? GPSdir = null;
+        //private MetadataExtractor.Directory? GPSdir = null;
 #pragma warning disable IDE0044 // Add readonly modifier
         private COMPASSNEEDLE? CompassNeedle = null;
         #region vars used in KML generation
@@ -86,9 +61,11 @@ namespace GotoImgLocation
         private decimal iconheightAGL = KMLOptions.IconheightAGL;
         private string PhotoTitle = UNTITLEDPHOTO;
 #pragma warning restore IDE0044 // Add readonly modifier
-        private int ImageWidth = -1;
-        private int ImageHeight = -1;
-        private string? EXIFFIELD_Make = null, EXIFFIELD_MODEL = null, EXIFFIELD_software = null;
+        private uint? ImageWidth = null;
+        private uint? ImageHeight = null;
+        //#pragma warning disable IDE0044 // Add readonly modifier
+        //        private string? EXIFFIELD_Make = null, EXIFFIELD_MODEL = null, EXIFFIELD_software = null;
+        //#pragma warning restore IDE0044 // Add readonly modifier
         #endregion vars used in KML generation
 
 
@@ -211,7 +188,6 @@ namespace GotoImgLocation
             }
             else if (isAnImageURL)
             {
-                m_stopwatch.Start();
                 this.Cursor = Cursors.WaitCursor;
                 LatLon.Text = "";
 #pragma warning disable CS8602 // Dereference of a possibly null reference.
@@ -247,7 +223,7 @@ namespace GotoImgLocation
                 //pictureBox1.Image = decodedbase64;
                 ProcessImageFile(WorkingImagefile);
             }
-            gotocameraLocationBTN.Enabled = !String.IsNullOrEmpty(LatLon.Text);
+            //gotocameraLocationBTN.Enabled = !String.IsNullOrEmpty(LatLon.Text);
         }
 
         private static bool IsBase64ImgURL(string? v)
@@ -265,157 +241,57 @@ namespace GotoImgLocation
 
         private void ProcessImageFile(string pathname)
         {
+            toolTip1.SetToolTip(pictureBox1, "");
             PhotoTitle = UNTITLEDPHOTO;
-            this.ImageWidth = this.ImageHeight = -1;
-            String prefix = "ImageURL: ";
+            this.ImageWidth = this.ImageHeight = null;
+            String? prefix = "ImageURL: ";
             if (ImgURL.Tag != null)
-#pragma warning disable CS8600 // Converting null literal or possible null value to non-nullable type.
-                prefix = ImgURL.Tag.ToString();
-#pragma warning restore CS8600 // Converting null literal or possible null value to non-nullable type.
+                prefix = ImgURL.Tag?.ToString();
             ImgURL.Text = $"{prefix} {pathname}";
 
             gotocameraLocationBTN.Enabled = false;
             takenLBL.Text = LatLon.Text = "";
-            IEnumerable<MetadataExtractor.Directory> dirs = ImageMetadataReader.ReadMetadata(pathname);
-            MetadataExtractor.Directory? IFD0 = dirs.GettheNamedDir("Exif IFD0");
-            if (IFD0 != null && IFD0.ContainsTagsnamed("Image Width", "Image Height"))
+            GPSIMAGEFILE imgfile = new(pathname);
+            pictureBox1.Image = imgfile;
+            if (imgfile.WIDTH.HasValue)
+                ImageWidth = imgfile.WIDTH.Value;
+            ImageHeight = imgfile.HEIGHT;
+            if (imgfile.GPSLOCATION.HasValue)
             {
-                ImageWidth = IFD0.GetInt32(ExifDirectoryBase.TagImageWidth);// tagtype);
-                ImageHeight = IFD0.GetInt32(ExifDirectoryBase.TagImageHeight);// tagtype);
-            }
-            if (IFD0 != null)
-            {
-                EXIFFIELD_Make = IFD0.GetDescription(ExifDirectoryBase.TagMake);
-                EXIFFIELD_MODEL = IFD0.GetDescription(ExifDirectoryBase.TagModel);
-                EXIFFIELD_software = IFD0.GetDescription(ExifDirectoryBase.TagSoftware);
-                string? exifimagedescriptiion = IFD0.GetDescription(ExifDirectoryBase.TagImageDescription);
-                if (!String.IsNullOrEmpty(exifimagedescriptiion))
-                    PhotoTitle = exifimagedescriptiion;
-
-                ushort raworientation = IFD0.GetUInt16(ExifDirectoryBase.TagOrientation);
-                RotateAsNeeded(pathname, raworientation);
-            }
-
-
-#pragma warning disable CS8604 // Possible null reference argument.
-            MetadataExtractor.Directory? ExifIFD = dirs.GettheNamedDir("Exif SubIFD");
-#pragma warning disable CS8600 // Converting null literal or possible null value to non-nullable type.
-            string formater = takenLBL.Tag == null ? "Taken: {0}" : takenLBL.Tag.ToString();
-#pragma warning restore CS8600 // Converting null literal or possible null value to non-nullable type.
-            if (ExifIFD != null)
-            {
-                string datetaken = GetExifTakenDate(dir: ExifIFD);
-                takenLBL.Text = string.Format(formater, datetaken);
+                ImgLon = imgfile.GPSLOCATION.Value.Longitude;
+                ImgLat = imgfile.GPSLOCATION.Value.Latitude;
+                LatLon.Text = $"{ImgLon},{ImgLat}";
+                gotocameraLocationBTN.Enabled = true;
+                string? url = imgfile.GetOpenstreetMapsURL();
             }
             else
+            {
+                LatLon.Text = "Image has no GPS metadata (did it come from a SocialMedia post?)";
+            }
+
+            string? formater = takenLBL.Tag == null ? "Taken: {0}" : takenLBL.Tag.ToString();
+            if (formater != null && imgfile.TAKEN.HasValue)
+            {
+                string datetaken = imgfile.TAKEN.Value.ToString();
+                takenLBL.Text = string.Format(format: formater, datetaken);
+            }
+            else if (formater != null)
+            {
                 takenLBL.Text = string.Format(formater, "not available");
-
-#pragma warning restore CS8604 // Possible null reference argument.
-            this.GPSdir = dirs.GettheNamedDir("GPS");
-            if (GPSdir != null)
-            {
-                if (TryGetgeoLocationGetGeoLocation((GpsDirectory)GPSdir))
-                    LatLon.Text = $"{ImgLon},{ImgLat}";
-            }
-            else
-            {
-
-                LatLon.Text = "Image has no GPS metadata (did it come from a FB post?)";
-            }
-            gotocameraLocationBTN.Enabled = !String.IsNullOrEmpty(LatLon.Text);
-            string tooltiptext = "";
-#pragma warning disable CS8604 // Possible null reference argument.
-            if (ImageWidth > 0 && ImageHeight > 0)
-            {
-                tooltiptext = CreateToolTipText(Environment.NewLine, ImageWidth.ToString(), ImageHeight.ToString(), EXIFFIELD_software, EXIFFIELD_Make, EXIFFIELD_MODEL);
-            }
-            else if (pictureBox1.Image != null)
-            {
-                //toolTip1.SetToolTip(pictureBox1, $"{pictureBox1.Image.Width}px x {pictureBox1.Image.Height}px{Environment.NewLine}Created/Edited with {EXIFFIELD_software}");
-                tooltiptext = CreateToolTipText(Environment.NewLine, pictureBox1.Image.Width.ToString(), pictureBox1.Image.Height.ToString(), EXIFFIELD_software, EXIFFIELD_Make, EXIFFIELD_MODEL);
             }
 
+            string tooltiptext = imgfile.ToToolTipText();
             toolTip1.SetToolTip(pictureBox1, tooltiptext);
         }
 
-        private void RotateAsNeeded(string pathname, ushort raworientation)
-        {
-            EXIF_ORIENTATIONS orientation = (EXIF_ORIENTATIONS)raworientation;// EXIF_ORIENTATIONS.Horizontal_normal;
-            if (orientation > EXIF_ORIENTATIONS.Horizontal_normal)
-            {
-                Image img = Bitmap.FromFile(pathname);
-                img.RotateFlip(orientation);
-                pictureBox1.Image = img;
-
-                ImgURL.Text = pathname;
-            }
-            else//use the file with the unrotated image...
-                pictureBox1.ImageLocation = pathname;
-        }
-
-        private static string CreateToolTipText(params string[] exiffilelds)
-        {
-            string text = String.Format("{1}px x {2}px{0}Created/Edited with {3}{0}Make:{4}{0}Model:{5}", exiffilelds);
-            return text;
-        }
-
-        private static string GetExifTakenDate(MetadataExtractor.Directory? dir)
-        {
-            string datetaken = "";
-            if (dir != null)
-            {
-                //DateTime dt = DateTime.Now;
-                if (dir.TryGetDateTime(ExifDirectoryBase.TagDateTimeOriginal, out DateTime dt))
-                {
-                    datetaken = dt.ToString();
-                }
-            }
-            return datetaken;
-        }
-
-        //private string GetExifTakenDate(IEnumerable<MetadataExtractor.Directory> dirs)
-        //{
-        //    foreach (var dir in dirs)
-        //    {
-        //        foreach( Tag tag in dir.Tags)
-        //        {
-        //        }
-        //    }
-        //    return "";
-        //}
-
-        private bool TryGetgeoLocationGetGeoLocation(GpsDirectory gps)
-        {
-            bool got = false;
-            if (gps.TryGetGeoLocation(out GeoLocation geolocation))
-            {
-                ImgLat = geolocation.Latitude;
-                ImgLon = geolocation.Longitude;
-                got = true;
-            }
-            if (gps.ContainsTag(GpsDirectory.TagImgDirectionRef) || gps.ContainsTag(GpsDirectory.TagImgDirection))
-            {
-                gps.TryGetInt32(GpsDirectory.TagImgDirectionRef, out _);
-                if (gps.TryGetDouble(GpsDirectory.TagImgDirection, out double cameraheading))
-                {
-                    this.Cameraheading = cameraheading;
-                }
-            }
-            return got;
-        }
-
-
         private void PictureBox1_LoadCompleted(object sender, System.ComponentModel.AsyncCompletedEventArgs e)
         {
-            if (m_stopwatch.IsRunning)
+            if (pictureBox1.Image != null)
             {
                 this.Cursor = Cursors.Default;
                 string tempimagefile = "tempimage.jpg";
                 pictureBox1.Image?.Save(tempimagefile, ImageFormat.Jpeg);
                 ProcessImageFile(tempimagefile);
-                m_stopwatch.Stop();
-                TimeSpan elapsed = m_stopwatch.Elapsed;
-                Debug.WriteLine($"Elapsed time: {elapsed.Milliseconds} ms");
             }
         }
 
@@ -494,9 +370,6 @@ namespace GotoImgLocation
             }
         }
 
-        private void KMLOptionsToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-        }
 
         private void CustomizeToolStripMenuItem_Click(object sender, EventArgs e)
         {
@@ -552,7 +425,7 @@ namespace GotoImgLocation
             int pmid = 0;
             foreach (GPSIMAGEFILE gpsimage in gpsimages)
             {
-                PMs.Add(gpsimage.TOKMLPlacemark(++pmid,squaredim:null, imgoverlay: false));
+                PMs.Add(gpsimage.TOKMLPlacemark(++pmid, squaredim: null, imgoverlay: false));
             }
 
             return PMs;
@@ -604,7 +477,8 @@ namespace GotoImgLocation
                 }
             }
             List<GPSIMAGEFILE> gpsimages = GetQualifyingImages(imagefolder);
-            SortImageFiles(gpsimages);//FRED by dateTaken
+            GPSIMAGEFILE.SORTBY = GPSIMAGEFILESORTKINDS.DATE_TAKEN;
+            SortImageFiles(gpsimages);
 
             string folder = CreatePlacemarksFolder(gpsimages, folderid: imagefolder.GetLeafFolderName(), foldername: null);
             string kml = $@"<?xml version=""1.0"" encoding=""UTF-8""?>
@@ -668,9 +542,17 @@ $@"<Folder id=""{folderid}"">
             }
             List<GPSIMAGEFILE> gpsimages = GetQualifyingImages(imagefolder);
             GPSIMAGEFILE.SORTBY = GPSIMAGEFILESORTKINDS.NONE;
-            SortImageFiles(gpsimages);//FRED by dateTaken
+            SortImageFiles(gpsimages);
 
-            string folder = CreateOverlaysFolder(gpsimages, folderid: imagefolder.GetLeafFolderName(), foldername: null);
+            string folder = CreateOverlaysFolder(gpsimages, folderid: $"GroundOverlays from({imagefolder.GetLeafFolderName()})", foldername: null);
+            string kml = $@"<?xml version=""1.0"" encoding=""UTF-8""?>
+<kml xmlns='http://www.opengis.net/kml/2.2' xmlns:gx='http://www.google.com/kml/ext/2.2' xmlns:kml='http://www.opengis.net/kml/2.2' xmlns:atom='http://www.w3.org/2005/Atom'>
+{folder}
+</kml>";
+            string kmlfile = Path.Combine(imagefolder, "KMLFolder.kml");
+            File.WriteAllText(kmlfile, kml);
+            Thread.Sleep(10_000);
+            Process.Start(GEEXE, kmlfile);
         }
 
         private static string CreateOverlaysFolder(List<GPSIMAGEFILE> gpsimages, string folderid, object? foldername)
@@ -679,7 +561,7 @@ $@"<Folder id=""{folderid}"">
             string overlays = "";
             for (int i = 0; i < gpsimages.Count; i++)
             {
-                overlays+= gpsimages[i].TOKMLGroundOverlay($"overlay#{i}");
+                overlays += gpsimages[i].TOKMLGroundOverlay($"overlay#{i}", new KMLCOLOR("d1ffffff"));
             }
 
             string folder = $@"
@@ -687,7 +569,7 @@ $@"<Folder id=""{folderid}"">
   <!-- inherited from Feature element -->
   <name>{foldername}</name>                      <!-- string -->
   <visibility>1</visibility>            <!-- boolean -->
-  <open>0</open>                        <!-- boolean -->
+  <open>1</open>                        <!-- boolean -->
   <!-- specific to Folder -->
   {overlays}
 </Folder>";

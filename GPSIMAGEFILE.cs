@@ -1,7 +1,7 @@
-﻿using MetadataExtractor.Formats.Exif;
-using MetadataExtractor;
-using System.Windows.Forms;
-using System.Reflection.Metadata;
+﻿using MetadataExtractor;
+using MetadataExtractor.Formats.Exif;
+
+using File = System.IO.File;
 
 namespace GotoImgLocation
 {
@@ -10,20 +10,40 @@ namespace GotoImgLocation
         DATE_TAKEN,
         NONE,
     }
+    /// <summary>
+    ///  https://exiftool.org/TagNames/EXIF.html
+    /// </summary>
     internal class GPSIMAGEFILE : IComparable<GPSIMAGEFILE>
     {
         public static GPSIMAGEFILESORTKINDS SORTBY = default;
+        #region EXIF props
         public DateTime? TAKEN { get; } = null;
         public string EXIFTITLE { get; set; } = Form1.UNTITLEDPHOTO;
         public string? SOURCEFILE { get; }
         public EXIF_ORIENTATIONS ORIENTATION { get; } = EXIF_ORIENTATIONS.Horizontal_normal;
+        public uint? WIDTH { get; } = null;
+        public uint? HEIGHT { get; } = null;
+        public Image? IMG { get; }
+        public string? SOFTWARE { get; private set; }
+        public string? MAKE { get; }
+        public string? MODEL { get; }
 
         public readonly GeoLocation? GPSLOCATION = null;
+        #endregion EXIF props
 
-
+        public static implicit operator Image?(GPSIMAGEFILE gpsimg)
+        {
+            if (gpsimg.IMG != null)
+                return gpsimg.IMG;
+            else if (gpsimg.SOURCEFILE != null)
+                return Image.FromFile(gpsimg.SOURCEFILE);
+            else
+                return null;
+        }
+        private static readonly string[] EXIFCONTAINING_EXTENTIONS = [".jpeg", ".jpg", ".png"];
         public GPSIMAGEFILE(string file)
         {
-            if(file.EndsWithAny(".jpeg", ".jpg", ".png"))//FRED Hopefully those and only those that contain EXIF metadata
+            if (file.EndsWithAny(EXIFCONTAINING_EXTENTIONS))//FRED Hopefully those and only those that contain EXIF metadata
             {
                 if (File.Exists(file))
                 {
@@ -37,7 +57,6 @@ namespace GotoImgLocation
                             if (GPSdir.TryGetGeoLocation(out GeoLocation gpslocation))
                             {
                                 GPSLOCATION = gpslocation;
-                                //HASGPS = true;
                             }
                         }
                         MetadataExtractor.Directory? IFDsection = dirs.GettheNamedDir("Exif SubIFD");
@@ -56,12 +75,36 @@ namespace GotoImgLocation
                             if (!String.IsNullOrEmpty(exifimagedescription))
                                 EXIFTITLE = exifimagedescription;
 
-                            if(IFD0.TryGetUInt16(ExifDirectoryBase.TagOrientation, out ushort raworientation))
-                                 ORIENTATION = (EXIF_ORIENTATIONS)raworientation;
+                            SOFTWARE = IFD0.GetDescription(ExifDirectoryBase.TagSoftware);
+                            MAKE = IFD0.GetDescription(ExifDirectoryBase.TagMake);
+                            MODEL = IFD0.GetDescription(ExifDirectoryBase.TagModel);
+
+                            if (IFD0.TryGetUInt16(ExifDirectoryBase.TagOrientation, out ushort raworientation))
+                                ORIENTATION = (EXIF_ORIENTATIONS)raworientation;
+
+                            if (IFD0.TryGetUInt32(ExifDirectoryBase.TagImageWidth, out UInt32 rawwidth))
+                                WIDTH = rawwidth;
+                            if (IFD0.TryGetUInt32(ExifDirectoryBase.TagImageHeight, out UInt32 rawheight))
+                                HEIGHT = rawheight;
                         }
                     }
+
+                    IMG = RotateAsneeded(file, ORIENTATION);
+                    WIDTH = (uint?)IMG.Width;
+                    HEIGHT = (uint?)IMG.Height;
                 }
             }
+        }
+
+        public static Image RotateAsneeded(string file, EXIF_ORIENTATIONS orientation)
+        {
+            Image img = Image.FromFile(file);
+            if (orientation > EXIF_ORIENTATIONS.Horizontal_normal)
+            {
+                img.RotateFlip(orientation);
+            }
+
+            return img;
         }
 
 
@@ -78,7 +121,7 @@ namespace GotoImgLocation
 #pragma warning restore CS8629 // Nullable value type may be null.
 
 #pragma warning disable IDE0060 // Remove unused parameter
-        internal string TOKMLPlacemark(int id, int? squaredim=null, bool imgoverlay= false)
+        internal string TOKMLPlacemark(int id, int? squaredim = null, bool imgoverlay = false)
         {
             if (GPSLOCATION == null)
                 return "";
@@ -113,7 +156,7 @@ namespace GotoImgLocation
                 dims = $"width=\"{squaredim}\" height=\"{squaredim}\"";
                 line2 = $"< p > click image to toggle between native size and {squaredim}x{squaredim}</ p >";
             }
-            string html= @$"
+            string html = @$"
     <![CDATA[
       <p>This is the <b>photo</b>associated with this placemark.</p>
        {line2}
@@ -159,45 +202,54 @@ namespace GotoImgLocation
             return snippet;
         }
 
-        internal string TOKMLGroundOverlay(object overlayid, KMLCOLOR? overlaycolor=null)
+        internal string TOKMLGroundOverlay(object overlayid, KMLCOLOR? overlaycolor = null)
         {
             if (!GPSLOCATION.HasValue)
                 return "";
+            string imgurl = $"file:///{SOURCEFILE}";
             overlaycolor ??= new KMLCOLOR("80FF0000");//50%red
-            string name = "";
-            KMLANGLE90 north = new((float)GPSLOCATION.Value.Latitude + 15f), south = new((float)GPSLOCATION.Value.Latitude - 15f);
-            KMLANGLE180 west = new(GPSLOCATION.Value.Longitude + 15), east = new(GPSLOCATION.Value.Longitude - 15), rotation = new(0.0);
+            string name = this.EXIFTITLE;
+            KMLANGLE90 north = new((float)GPSLOCATION.Value.Latitude + 5f), south = new((float)GPSLOCATION.Value.Latitude - 5f);
+            KMLANGLE180 west = new(GPSLOCATION.Value.Longitude - 5), east = new(GPSLOCATION.Value.Longitude + 5), rotation = new(0.0);
             string kml = $@"
 <GroundOverlay id=""{overlayid}"">
-  <!-- inherited from Feature element -->
   <name>{name}</name>       
-  <visibility>1</visibility>
+  <visibility>0</visibility>
   <open>0</open>            
-  <atom:author>
-    <atom:name>Regolith Namrac</atom:name>
-    <atom:email>Regolith.Namrac@gmailcom</atom:email>
-    <atom:uri>https://diegologic.net/author</atom:uri>
-  <atom:author>         
-
-  <!-- inherited from Overlay element -->
-  <color>{overlaycolor}</color>                   <!-- kml:color -->
-  <drawOrder>0</drawOrder>                  <!-- int -->
-  <Icon>...</Icon>
-
-  <!-- specific to GroundOverlay -->
-  <altitude>0</altitude>                    <!-- double -->
+  <!--<color>{overlaycolor}</color>-->
+  <drawOrder>0</drawOrder>                  
+  <Icon>
+    <href>{imgurl}</href>
+  </Icon>
+  
+  <altitude>0</altitude>                    
   <altitudeMode>clampToGround</altitudeMode>
-     <!-- kml:altitudeModeEnum: clampToGround or absolute -->
-     <!-- or, substitute gx:altitudeMode: clampToSeaFloor or relativeToSeaFloor -->
   <LatLonBox>
-    <north>{north}</north>          <! kml:angle90 -->
-    <south>{south}</south>          <! kml:angle90 -->
-    <east>{east}</east>             <! kml:angle180 -->
-    <west>{west}</west>             <! kml:angle180 -->
-    <rotation>{rotation}</rotation> <! kml:angle180 -->
-  </LatLonBox>
+    <north>{north}</north>          
+    <south>{south}</south>          
+    <east>{east}</east>             
+    <west>{west}</west>             
+    <rotation>{rotation}</rotation> 
+  </LatLonBox> 
 </GroundOverlay>";
             return kml;
+        }
+
+        internal string ToToolTipText()
+        {
+            string text = $"{WIDTH}px x{HEIGHT} px{Environment.NewLine}{Environment.NewLine}software: {SOFTWARE}{Environment.NewLine}Make: {MAKE}{Environment.NewLine}Model: {MODEL}";
+            return text;
+        }
+
+        internal string? GetOpenstreetMapsURL(int zoom= 16)
+        {
+            string? url = null;
+            if (GPSLOCATION.HasValue)
+            {
+                url = $"https://www.openstreetmap.org/#map={zoom}/{GPSLOCATION.Value.Latitude}/{GPSLOCATION.Value.Longitude}";
+            }
+
+            return url;
         }
     }
 }

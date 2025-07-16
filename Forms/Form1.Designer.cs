@@ -42,6 +42,7 @@
             toolStripSeparator = new ToolStripSeparator();
             createTourFromImagesToolStripMenuItem = new ToolStripMenuItem();
             createAGoogleEarthFolderFromLocalToolStripMenuItem = new ToolStripMenuItem();
+            CreateKLFolderOfGroundOverlaysFromImagesInFolderToolStripMenuItem = new ToolStripMenuItem();
             toolsToolStripMenuItem = new ToolStripMenuItem();
             customizeToolStripMenuItem = new ToolStripMenuItem();
             helpToolStripMenuItem = new ToolStripMenuItem();
@@ -50,7 +51,6 @@
             searchToolStripMenuItem = new ToolStripMenuItem();
             toolStripSeparator5 = new ToolStripSeparator();
             aboutToolStripMenuItem = new ToolStripMenuItem();
-            CreateKLFolderOfGroundOverlaysFromImagesInFolderToolStripMenuItem = new ToolStripMenuItem();
             ((System.ComponentModel.ISupportInitialize)pictureBox1).BeginInit();
             menuStrip1.SuspendLayout();
             SuspendLayout();
@@ -58,6 +58,8 @@
             // pictureBox1
             // 
             pictureBox1.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            pictureBox1.ErrorImage = null;
+            pictureBox1.InitialImage = null;
             pictureBox1.Location = new Point(17, 135);
             pictureBox1.Margin = new Padding(4, 5, 4, 5);
             pictureBox1.Name = "pictureBox1";
@@ -160,6 +162,14 @@
             createAGoogleEarthFolderFromLocalToolStripMenuItem.Text = "Create a GoogleEarth Folder from local...";
             createAGoogleEarthFolderFromLocalToolStripMenuItem.Click += CreateAGoogleEarthFolderFromLocalToolStripMenuItem_Click;
             // 
+            // CreateKLFolderOfGroundOverlaysFromImagesInFolderToolStripMenuItem
+            // 
+            CreateKLFolderOfGroundOverlaysFromImagesInFolderToolStripMenuItem.Enabled = false;
+            CreateKLFolderOfGroundOverlaysFromImagesInFolderToolStripMenuItem.Name = "CreateKLFolderOfGroundOverlaysFromImagesInFolderToolStripMenuItem";
+            CreateKLFolderOfGroundOverlaysFromImagesInFolderToolStripMenuItem.Size = new Size(618, 34);
+            CreateKLFolderOfGroundOverlaysFromImagesInFolderToolStripMenuItem.Text = "Create a KmL folder of Ground Overlays from images in folder...";
+            CreateKLFolderOfGroundOverlaysFromImagesInFolderToolStripMenuItem.Click += CreateKLFolderOfGroundOverlaysFromImagesInFolderToolStripMenuItem_Click;
+            // 
             // toolsToolStripMenuItem
             // 
             toolsToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { customizeToolStripMenuItem });
@@ -209,13 +219,6 @@
             aboutToolStripMenuItem.Name = "aboutToolStripMenuItem";
             aboutToolStripMenuItem.Size = new Size(185, 34);
             aboutToolStripMenuItem.Text = "&About...";
-            // 
-            // CreateKLFolderOfGroundOverlaysFromImagesInFolderToolStripMenuItem
-            // 
-            CreateKLFolderOfGroundOverlaysFromImagesInFolderToolStripMenuItem.Name = "CreateKLFolderOfGroundOverlaysFromImagesInFolderToolStripMenuItem";
-            CreateKLFolderOfGroundOverlaysFromImagesInFolderToolStripMenuItem.Size = new Size(618, 34);
-            CreateKLFolderOfGroundOverlaysFromImagesInFolderToolStripMenuItem.Text = "Create a KmL folder of Ground Overlays from images in folder...";
-            CreateKLFolderOfGroundOverlaysFromImagesInFolderToolStripMenuItem.Click += CreateKLFolderOfGroundOverlaysFromImagesInFolderToolStripMenuItem_Click;
             // 
             // Form1
             // 

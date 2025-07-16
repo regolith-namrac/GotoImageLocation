@@ -1,8 +1,4 @@
-﻿using System.Drawing.Imaging;
-
-using static System.Runtime.InteropServices.JavaScript.JSType;
-
-using String = System.String;
+﻿using String = System.String;
 
 namespace GotoImgLocation
 {
@@ -30,7 +26,7 @@ namespace GotoImgLocation
                 img = Image.FromStream(new MemoryStream(this.bytes));
             }
 
-                return img;
+            return img;
         }
     }
 }

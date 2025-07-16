@@ -1,25 +1,7 @@
-﻿
-
-
-
-
-
-
-using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Configuration;
-using System.Diagnostics;
-using System.Reflection;
-using System.Reflection.Metadata;
-using System.Text.Json.Serialization;
+﻿using System.Diagnostics;
 using System.Text.RegularExpressions;
-using System.Windows.Forms;
-
-using XmpCore.Options;
 
 using static GotoImgLocation.ExifHexTagsBuilder;
-using static System.Windows.Forms.VisualStyles.VisualStyleElement;
 
 namespace GotoImgLocation
 {
@@ -27,13 +9,13 @@ namespace GotoImgLocation
     {
         private const string SingleLine_HTMLRowPattern = @"\s*<tr\b[^>]*>(.*?)<\/tr>";
         private const string HTML_ElementsPattern = @"<[^>]*>";
-        private readonly string OUTPUTFILE="", INPUTFILE="";
+        private readonly string OUTPUTFILE = "", INPUTFILE = "";
 
         public static bool SKIPCONFLICTIONS { get; private set; } = true;
 
         public ExifHexTagsBuilder(string inputfile, string outputfile, bool overwriteexisting)
         {
-            if(!overwriteexisting)
+            if (!overwriteexisting)
                 this.OUTPUTFILE = GenerateUniqueFilename(outputfile);
             else
                 OUTPUTFILE = outputfile;
@@ -374,7 +356,7 @@ namespace GotoImgLocation
                 if (outerhtml.Contains(COLUMNDELIMITER))
                 {
                     INNERHTML = GetInnerHTML("<tr", "</tr>", outerhtml).Trim();
-                    COLUMNS = INNERHTML.Split(COLUMNDELIMITER, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries); 
+                    COLUMNS = INNERHTML.Split(COLUMNDELIMITER, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
                     HASCOLUMNS = COLUMNS.Length >= 2;//FRED the TagValue && TagName not currently using the EXIF Section ID
                 }
@@ -574,7 +556,7 @@ namespace GotoImgLocation
                 ENUMERATION enumdatum = new(tablerow);
                 if (!ENUMDAUMs.Contains(enumdatum))//FRED Looks only @NAME not INTVALUE already named...
                     ENUMDAUMs.Add(enumdatum);
-                else if(!skipconflictions)//FRED if same as an existing name, then resolve the confliction below. If identical to existing then skip it.
+                else if (!skipconflictions)//FRED if same as an existing name, then resolve the confliction below. If identical to existing then skip it.
                 {
                     //var duplicate = ENUMDAUMs.Find(e => e.NAME == enumdatum.NAME && e.INTVALUE == enumdatum.INTVALUE);
                     ENUMERATION? exactduplicate = ENUMDAUMs.Find(enumdatum.IdenticalTo);
@@ -604,7 +586,7 @@ namespace GotoImgLocation
                 enums += enumdatum.ToCSS(tabs);
             }
             enums = enums.TrimEnd();
-string ret = $@"
+            string ret = $@"
 
     enum {NAME}
     {{
@@ -653,13 +635,13 @@ string ret = $@"
 
             private static int ToInt(string v)
             {
-                String plaintext  = Regex.Replace(v, @"<[^>]*>", String.Empty).Trim();
+                String plaintext = Regex.Replace(v, @"<[^>]*>", String.Empty).Trim();
                 int value;
                 if (plaintext.StartsWith("0x"))
                     value = int.Parse(plaintext.Replace("0x", ""), System.Globalization.NumberStyles.HexNumber);
                 else
                     value = int.Parse(plaintext);
-                
+
                 return value;
             }
 

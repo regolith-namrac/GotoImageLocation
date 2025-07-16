@@ -1,9 +1,7 @@
 ﻿using MetadataExtractor;
 
-using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
-using System.Runtime.CompilerServices;
 
 namespace GotoImgLocation
 {
@@ -35,14 +33,14 @@ namespace GotoImgLocation
 
             return endswithone;
         }
-        public static string ReplaceAllWith(this string self, char[]targets, char replacement)
+        public static string ReplaceAllWith(this string self, char[] targets, char replacement)
         {
             string working = self;
             if (self.ContainsAny(targets))
             {
                 foreach (char target in targets)
                 {
-                    if (working.Contains('-')|| working.Contains('(') ||working.Contains(')'))
+                    if (working.Contains('-') || working.Contains('(') || working.Contains(')'))
                     {
                     }
                     working = working.Replace(target, replacement);
@@ -69,10 +67,10 @@ namespace GotoImgLocation
             int count = 0;
             int pos = 0;
             pos = self.IndexOf(target, pos);
-            while(pos >= 0)
+            while (pos >= 0)
             {
                 count++;
-                pos = self.IndexOf(target, pos+1);
+                pos = self.IndexOf(target, pos + 1);
             }
             return count;
         }
@@ -174,7 +172,7 @@ namespace GotoImgLocation
             bool present = false;
             foreach (string format in formats)
             {
-                if(self != null && self.GetDataPresent(format))
+                if (self != null && self.GetDataPresent(format))
                 {
 #pragma warning disable CS8602 // Dereference of a possibly null reference.
 #pragma warning disable CS8600 // Converting null literal or possible null value to non-nullable type.
@@ -229,7 +227,7 @@ namespace GotoImgLocation
                     break;
                 }
             }
-            
+
             return found;
         }
         public static bool ContainsTagsnamed(this MetadataExtractor.Directory dir, params string[] tagnames)
@@ -237,7 +235,7 @@ namespace GotoImgLocation
             int yettodiscovered = tagnames.Length;
             foreach (Tag tag in dir.Tags)
             {
-                if(tagnames.Contains(tag.Name))
+                if (tagnames.Contains(tag.Name))
                     yettodiscovered--;
             }
 
