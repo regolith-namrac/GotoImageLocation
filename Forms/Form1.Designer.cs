@@ -45,6 +45,8 @@
             CreateKLFolderOfGroundOverlaysFromImagesInFolderToolStripMenuItem = new ToolStripMenuItem();
             toolsToolStripMenuItem = new ToolStripMenuItem();
             customizeToolStripMenuItem = new ToolStripMenuItem();
+            viewInGoogleEarthToolStripMenuItem = new ToolStripMenuItem();
+            viewInOpenStreetMapsToolStripMenuItem = new ToolStripMenuItem();
             helpToolStripMenuItem = new ToolStripMenuItem();
             contentsToolStripMenuItem = new ToolStripMenuItem();
             indexToolStripMenuItem = new ToolStripMenuItem();
@@ -172,17 +174,32 @@
             // 
             // toolsToolStripMenuItem
             // 
-            toolsToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { customizeToolStripMenuItem });
+            toolsToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { customizeToolStripMenuItem, viewInGoogleEarthToolStripMenuItem, viewInOpenStreetMapsToolStripMenuItem });
             toolsToolStripMenuItem.Name = "toolsToolStripMenuItem";
             toolsToolStripMenuItem.Size = new Size(69, 29);
             toolsToolStripMenuItem.Text = "&Tools";
+            toolsToolStripMenuItem.DropDownOpening += toolsToolStripMenuItem_DropDownOpening;
             // 
             // customizeToolStripMenuItem
             // 
             customizeToolStripMenuItem.Name = "customizeToolStripMenuItem";
-            customizeToolStripMenuItem.Size = new Size(291, 34);
+            customizeToolStripMenuItem.Size = new Size(320, 34);
             customizeToolStripMenuItem.Text = "KML Output &Options...";
             customizeToolStripMenuItem.Click += CustomizeToolStripMenuItem_Click;
+            // 
+            // viewInGoogleEarthToolStripMenuItem
+            // 
+            viewInGoogleEarthToolStripMenuItem.Name = "viewInGoogleEarthToolStripMenuItem";
+            viewInGoogleEarthToolStripMenuItem.Size = new Size(320, 34);
+            viewInGoogleEarthToolStripMenuItem.Text = "View in Google Earth...";
+            viewInGoogleEarthToolStripMenuItem.Click += ViewInGoogleEarthToolStripMenuItem_Click;
+            // 
+            // viewInOpenStreetMapsToolStripMenuItem
+            // 
+            viewInOpenStreetMapsToolStripMenuItem.Name = "viewInOpenStreetMapsToolStripMenuItem";
+            viewInOpenStreetMapsToolStripMenuItem.Size = new Size(320, 34);
+            viewInOpenStreetMapsToolStripMenuItem.Text = "View in OpenStreetMaps...";
+            viewInOpenStreetMapsToolStripMenuItem.Click += ViewInOpenStreetMapsToolStripMenuItem_Click;
             // 
             // helpToolStripMenuItem
             // 
@@ -273,5 +290,7 @@
         private ToolStripMenuItem createTourFromImagesToolStripMenuItem;
         private ToolStripMenuItem createAGoogleEarthFolderFromLocalToolStripMenuItem;
         private ToolStripMenuItem CreateKLFolderOfGroundOverlaysFromImagesInFolderToolStripMenuItem;
+        private ToolStripMenuItem viewInGoogleEarthToolStripMenuItem;
+        private ToolStripMenuItem viewInOpenStreetMapsToolStripMenuItem;
     }
 }

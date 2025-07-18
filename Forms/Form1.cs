@@ -63,6 +63,9 @@ namespace GotoImgLocation
 #pragma warning restore IDE0044 // Add readonly modifier
         private uint? ImageWidth = null;
         private uint? ImageHeight = null;
+        private OPENSTREETMAPS? OSM = null;
+        private GPSIMAGEFILE? IMGFILE= null;
+
         //#pragma warning disable IDE0044 // Add readonly modifier
         //        private string? EXIFFIELD_Make = null, EXIFFIELD_MODEL = null, EXIFFIELD_software = null;
         //#pragma warning restore IDE0044 // Add readonly modifier
@@ -251,18 +254,18 @@ namespace GotoImgLocation
 
             gotocameraLocationBTN.Enabled = false;
             takenLBL.Text = LatLon.Text = "";
-            GPSIMAGEFILE imgfile = new(pathname);
-            pictureBox1.Image = imgfile;
-            if (imgfile.WIDTH.HasValue)
-                ImageWidth = imgfile.WIDTH.Value;
-            ImageHeight = imgfile.HEIGHT;
-            if (imgfile.GPSLOCATION.HasValue)
+            IMGFILE = new(pathname);
+            pictureBox1.Image = IMGFILE;
+            if (IMGFILE.WIDTH.HasValue)
+                ImageWidth = IMGFILE.WIDTH.Value;
+            ImageHeight = IMGFILE.HEIGHT;
+            if (IMGFILE.GPSLOCATION.HasValue)
             {
-                ImgLon = imgfile.GPSLOCATION.Value.Longitude;
-                ImgLat = imgfile.GPSLOCATION.Value.Latitude;
+                ImgLon = IMGFILE.GPSLOCATION.Value.Longitude;
+                ImgLat = IMGFILE.GPSLOCATION.Value.Latitude;
                 LatLon.Text = $"{ImgLon},{ImgLat}";
                 gotocameraLocationBTN.Enabled = true;
-                string? url = imgfile.GetOpenstreetMapsURL();
+                this.OSM = new OPENSTREETMAPS(IMGFILE.GPSLOCATION);
             }
             else
             {
@@ -270,9 +273,9 @@ namespace GotoImgLocation
             }
 
             string? formater = takenLBL.Tag == null ? "Taken: {0}" : takenLBL.Tag.ToString();
-            if (formater != null && imgfile.TAKEN.HasValue)
+            if (formater != null && IMGFILE.TAKEN.HasValue)
             {
-                string datetaken = imgfile.TAKEN.Value.ToString();
+                string datetaken = IMGFILE.TAKEN.Value.ToString();
                 takenLBL.Text = string.Format(format: formater, datetaken);
             }
             else if (formater != null)
@@ -280,7 +283,7 @@ namespace GotoImgLocation
                 takenLBL.Text = string.Format(formater, "not available");
             }
 
-            string tooltiptext = imgfile.ToToolTipText();
+            string tooltiptext = IMGFILE.ToToolTipText();
             toolTip1.SetToolTip(pictureBox1, tooltiptext);
         }
 
@@ -295,7 +298,7 @@ namespace GotoImgLocation
             }
         }
 
-        private void GotoCameraLocationBTN_Click(object sender, EventArgs e)
+        private void GotoCameraLocationBTN_Click(object? sender = null, EventArgs? e = null)
         {
             string kml = Insertallvariables(PhotoTitle, PhotoTitle, linetogroundhtmlcolor, Placemarklablehtmlcolor, linetogroundwidth, iconheightAGL, ImgLon, ImgLat);
             kml = kml.Replace("{ImgLon}", ImgLon.ToString("G8")).Replace("{ImgLat}", ImgLat.ToString("G8"));
@@ -574,6 +577,22 @@ $@"<Folder id=""{folderid}"">
   {overlays}
 </Folder>";
             return folder;
+        }
+
+        private void ViewInGoogleEarthToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            GotoCameraLocationBTN_Click();
+        }
+
+        private void ViewInOpenStreetMapsToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            OSM?.Goto();
+        }
+
+        private void toolsToolStripMenuItem_DropDownOpening(object sender, EventArgs e)
+        {
+            viewInOpenStreetMapsToolStripMenuItem.Enabled = OSM != null;
+            viewInGoogleEarthToolStripMenuItem.Enabled = (IMGFILE != null && IMGFILE.GPSLOCATION != null);
         }
     }
 }
