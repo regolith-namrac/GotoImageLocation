@@ -193,17 +193,20 @@ namespace GotoImgLocation
             {
                 this.Cursor = Cursors.WaitCursor;
                 LatLon.Text = "";
-#pragma warning disable CS8602 // Dereference of a possibly null reference.
-                string? ImgURL = e.Data.GetData(DataFormats.Text).ToString();
-                //if (Path.GetExtension(ImgURL) == ".webp")
-                //{
-                //    using (WebP webp = new WebP())
-                //    {
-                //        var testwebp = webp.Load(ImgURL);
-                //    }
-                //}
-#pragma warning restore CS8602 // Dereference of a possibly null reference.
-                if (!String.IsNullOrEmpty(ImgURL))
+                string? ImgURL = e?.Data?.GetData(DataFormats.Text)?.ToString();
+                if (Path.GetExtension(ImgURL) == ".webp")
+                {
+#if DEBUG                    
+                    throw new Exception("Image format .webp not supported");
+#else
+                    return;
+#endif
+                    //using (WebP webp = new WebP())
+                    //{
+                    //    var testwebp = webp.Load(ImgURL);
+                    //}
+                }
+                if (!String.IsNullOrEmpty(ImgURL) && e != null)
                 {
                     e.Effect = DragDropEffects.All;
                     pictureBox1.Image = null;
@@ -467,7 +470,7 @@ namespace GotoImgLocation
             string imagefolder = "";
 #if DEBUG
             imagefolder = @"C:\Users\geno\OneDrive\Pictures\Camera imports\2025-07-11";
-#endif            
+#endif
             if (String.IsNullOrEmpty(imagefolder))
             {
                 FolderBrowserDialog dlg = new()
@@ -531,7 +534,7 @@ $@"<Folder id=""{folderid}"">
             string imagefolder = "";
 #if DEBUG
             imagefolder = @"C:\Users\geno\OneDrive\Pictures\Camera imports\2025-07-11";
-#endif            
+#endif
             if (String.IsNullOrEmpty(imagefolder))
             {
                 FolderBrowserDialog dlg = new()
@@ -589,7 +592,7 @@ $@"<Folder id=""{folderid}"">
             OSM?.Goto();
         }
 
-        private void toolsToolStripMenuItem_DropDownOpening(object sender, EventArgs e)
+        private void ToolsToolStripMenuItem_DropDownOpening(object sender, EventArgs e)
         {
             viewInOpenStreetMapsToolStripMenuItem.Enabled = OSM != null;
             viewInGoogleEarthToolStripMenuItem.Enabled = (IMGFILE != null && IMGFILE.GPSLOCATION != null);

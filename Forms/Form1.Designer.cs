@@ -178,7 +178,7 @@
             toolsToolStripMenuItem.Name = "toolsToolStripMenuItem";
             toolsToolStripMenuItem.Size = new Size(69, 29);
             toolsToolStripMenuItem.Text = "&Tools";
-            toolsToolStripMenuItem.DropDownOpening += toolsToolStripMenuItem_DropDownOpening;
+            toolsToolStripMenuItem.DropDownOpening += ToolsToolStripMenuItem_DropDownOpening;
             // 
             // customizeToolStripMenuItem
             // 

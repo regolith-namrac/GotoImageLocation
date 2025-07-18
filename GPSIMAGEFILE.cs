@@ -20,6 +20,7 @@ namespace GotoImgLocation
         public DateTime? TAKEN { get; } = null;
         public string EXIFTITLE { get; set; } = Form1.UNTITLEDPHOTO;
         public string? SOURCEFILE { get; }
+        public IReadOnlyList<MetadataExtractor.Directory>? METADATA_DIRS { get; }
         public EXIF_ORIENTATIONS ORIENTATION { get; } = EXIF_ORIENTATIONS.Horizontal_normal;
         public uint? WIDTH { get; } = null;
         public uint? HEIGHT { get; } = null;
@@ -48,10 +49,10 @@ namespace GotoImgLocation
                 if (File.Exists(file))
                 {
                     this.SOURCEFILE = file;
-                    IEnumerable<MetadataExtractor.Directory> dirs = ImageMetadataReader.ReadMetadata(file);
-                    if (dirs != null)
+                    METADATA_DIRS = ImageMetadataReader.ReadMetadata(file);
+                    if (METADATA_DIRS != null)
                     {
-                        GpsDirectory? GPSdir = (GpsDirectory?)dirs.GettheNamedDir("GPS");
+                        GpsDirectory? GPSdir = (GpsDirectory?)METADATA_DIRS.GettheNamedDir("GPS");
                         if (GPSdir != null)
                         {
                             if (GPSdir.TryGetGeoLocation(out GeoLocation gpslocation))
@@ -59,7 +60,7 @@ namespace GotoImgLocation
                                 GPSLOCATION = gpslocation;
                             }
                         }
-                        MetadataExtractor.Directory? IFDsection = dirs.GettheNamedDir("Exif SubIFD");
+                        MetadataExtractor.Directory? IFDsection = METADATA_DIRS.GettheNamedDir("Exif SubIFD");
                         if (IFDsection != null)
                         {
                             if (IFDsection.TryGetDateTime(ExifDirectoryBase.TagDateTimeOriginal, out DateTime dt))
@@ -68,7 +69,7 @@ namespace GotoImgLocation
                             }
                         }
 
-                        MetadataExtractor.Directory? IFD0 = dirs.GettheNamedDir("Exif IFD0");
+                        MetadataExtractor.Directory? IFD0 = METADATA_DIRS.GettheNamedDir("Exif IFD0");
                         if (IFD0 != null)
                         {
                             string? exifimagedescription = IFD0.GetDescription(ExifDirectoryBase.TagImageDescription);
