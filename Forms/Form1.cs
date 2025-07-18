@@ -380,7 +380,9 @@ namespace GotoImgLocation
         private void CustomizeToolStripMenuItem_Click(object sender, EventArgs e)
         {
             KMLOptions test = new(kmldocumentName, linetogroundhtmlcolor, Placemarklablehtmlcolor, linetogroundwidth, iconheightAGL);
-            test.ShowDialog();
+            if(test.ShowDialog() == DialogResult.OK)
+            {
+            }
         }
 
         private void OpenToolStripMenuItem_Click(object sender, EventArgs e)

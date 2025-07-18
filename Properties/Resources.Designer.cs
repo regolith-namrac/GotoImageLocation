@@ -63,9 +63,49 @@ namespace GotoImgLocation.Properties {
         /// <summary>
         ///   Looks up a localized resource of type System.Drawing.Bitmap.
         /// </summary>
+        internal static System.Drawing.Bitmap Cyclemap {
+            get {
+                object obj = ResourceManager.GetObject("Cyclemap", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
+        internal static System.Drawing.Bitmap CyclOSM {
+            get {
+                object obj = ResourceManager.GetObject("CyclOSM", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
+        internal static System.Drawing.Bitmap defaultlayer {
+            get {
+                object obj = ResourceManager.GetObject("defaultlayer", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
         internal static System.Drawing.Bitmap ERRORIMAGE {
             get {
                 object obj = ResourceManager.GetObject("ERRORIMAGE", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
+        internal static System.Drawing.Bitmap Humanitarian {
+            get {
+                object obj = ResourceManager.GetObject("Humanitarian", resourceCulture);
                 return ((System.Drawing.Bitmap)(obj));
             }
         }
@@ -110,6 +150,56 @@ namespace GotoImgLocation.Properties {
         internal static string kmlPlacemarktemplate {
             get {
                 return ResourceManager.GetString("kmlPlacemarktemplate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
+        internal static System.Drawing.Bitmap LAYERS {
+            get {
+                object obj = ResourceManager.GetObject("LAYERS", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
+        internal static System.Drawing.Bitmap LAYERS1 {
+            get {
+                object obj = ResourceManager.GetObject("LAYERS1", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
+        internal static System.Drawing.Bitmap NOLAYER {
+            get {
+                object obj = ResourceManager.GetObject("NOLAYER", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
+        internal static System.Drawing.Bitmap Tracestrack_Topo {
+            get {
+                object obj = ResourceManager.GetObject("Tracestrack_Topo", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
+        internal static System.Drawing.Bitmap Transport_Map {
+            get {
+                object obj = ResourceManager.GetObject("Transport_Map", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
             }
         }
     }

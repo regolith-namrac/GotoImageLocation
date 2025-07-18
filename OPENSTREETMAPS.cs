@@ -12,7 +12,7 @@ using System.Threading.Tasks;
 
 namespace GotoImgLocation
 {
-    enum OSMLAYERS
+    public enum OSMLAYERS
     {
 none,//        No suffix or
 M,//Standard tile layer
@@ -36,31 +36,29 @@ H,//Humanitarian - Humanitarian
     /// </summary>
     class OPENSTREETMAPS
     {
-        public OPENSTREETMAPS(GeoLocation? gpslocation, int zoom =16)
+        private const string BASEURL = "https://www.openstreetmap.org/?map=";
+        public OPENSTREETMAPS(GeoLocation? gpslocation)
         {
-            ZOOM = zoom;
+            //ZOOM = zoom;
             if (gpslocation != null)
             {
                 LATITUDE = gpslocation.Value.Latitude;
                 LONGITUDE = gpslocation.Value.Longitude;
-                URL = CreateURL(includemarker:true, layer: OSMLAYERS.M);
+                URL = CreateURL(includemarker:KMLOptions.OSMINCLUDEMARKER, zoom: KMLOptions.OSMZOOM, layer: OSMLAYERS.M);
             }
         }
 
 
+        //http[s]://www.openstreetmap.org
+        //[/node|way|relation/<number>[/history[#<version>]]]
+        //[#map=<zoom level>/<latitude>/<longitude>]
+        //[&mlat=<latitude>&mlon=<longitude>]
+        //FRED not supporting the boundingbox feature[&bbox=<min longitude>,<min latitude>,<max longitude>,<max latitude>]
+        //[&layers=<layer code>]
 
-        /*
-        http[s]://www.openstreetmap.org
-        [/node|way|relation/<number>[/history[#<version>]]]
-        /?
-        [&mlat=<latitude>&mlon=<longitude>]
-        [#map=<zoom level>/<latitude>/<longitude>]
-        [&bbox=<min longitude>,<min latitude>,<max longitude>,<max latitude>]
-        [&layers=<layer code>]         
-        */
-        private string CreateURL(bool includemarker=true, OSMLAYERS layer = OSMLAYERS.M)
+        private string CreateURL(bool includemarker=true, OSMLAYERS layer = OSMLAYERS.M, decimal zoom = 0)
         {
-            string url = $"https://www.openstreetmap.org/?map={ZOOM}/{LATITUDE}/{LONGITUDE}";
+            string url = $"{BASEURL}{zoom}/{LATITUDE}/{LONGITUDE}";
             if(includemarker)
                 url+= $"&mlat={LATITUDE}&mlon={LONGITUDE}";
             if (layer != OSMLAYERS.none)
@@ -72,6 +70,7 @@ H,//Humanitarian - Humanitarian
 
         internal void Goto()
         {
+            URL = CreateURL(KMLOptions.OSMINCLUDEMARKER, KMLOptions.OSMLAYER, KMLOptions.OSMZOOM);
             OpenUrl(URL);
         }
         public static void OpenUrl(string url)
@@ -102,7 +101,7 @@ H,//Humanitarian - Humanitarian
                 }
             }
         }
-        public int ZOOM { get; private set; }
+        //public int ZOOM { get; private set; }
         public double? LATITUDE { get; }
         public double? LONGITUDE { get; }
         public string URL { get; private set; } = "";

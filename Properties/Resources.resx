@@ -118,8 +118,20 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <assembly alias="System.Windows.Forms" name="System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" />
+  <data name="Cyclemap" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\Cyclemap.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="CyclOSM" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\CyclOSM.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="defaultlayer" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\defaultlayer.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
   <data name="ERRORIMAGE" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\EXIF Orientations.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="Humanitarian" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\Humanitarian.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="KMLFILETEMPLATE" xml:space="preserve">
     <value>&lt;?xml version="1.0" encoding="UTF-8"?&gt;
@@ -136,5 +148,20 @@
   </data>
   <data name="kmlPlacemarktemplate" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\kmlPlacemarktemplate.txt;System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089;utf-8</value>
+  </data>
+  <data name="LAYERS" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\LAYERS.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="LAYERS1" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\LAYERS.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="NOLAYER" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\layernone.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="Tracestrack_Topo" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\Tracestrack Topo.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="Transport_Map" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\Transport Map.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
 </root>
