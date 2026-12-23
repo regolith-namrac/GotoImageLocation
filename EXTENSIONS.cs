@@ -159,6 +159,38 @@ namespace GotoImgLocation
     }
     public static class EXTENSIONS
     {
+        public static string Longname(this OSMLAYERS self)
+        {   
+            string longname = "";
+
+            switch (self)
+            {
+                case OSMLAYERS.none:
+                    longname = "None";
+                    break;
+                case OSMLAYERS.M:
+                    longname = "Standard/default";
+                    break;
+                case OSMLAYERS.Y:
+                    longname = "CyclOSM";
+                    break;
+                case OSMLAYERS.C:
+                    longname = "Cycle Map";
+                    break;
+                case OSMLAYERS.T:
+                    longname = "Transport Map";
+                    break;
+                case OSMLAYERS.P:
+                    longname = "Tracestrack";
+                    break;
+                case OSMLAYERS.H:
+                    longname = "Humanitarian";
+                    break;
+                default:
+                    throw new Exception($"{self} not implemented!!");
+            }
+            return longname;
+        }
         public static string GetLeafFolderName(this string path)
         {
             string foldername = path;

@@ -6,6 +6,8 @@ namespace GotoImgLocation
     public partial class KMLOptions : Form
     {
 
+        //private static Dictionary<OSMLAYERS, string> layernames = new Dictionary<OSMLAYERS, string>(){ {OSMLAYERS.none, "NONE"},{OSMLAYERS.M},{"Default/Standard"},{OSMLAYERS.Y,"CyclOSM"},{ OSMLAYERS.C, "Cyclemap" } };
+
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
         public static string KmldocumentName { get; set; } = Properties.Settings.Default.KMLDOCUMENTNAME;
 
@@ -29,34 +31,32 @@ namespace GotoImgLocation
         public KMLOptions()
         {
             InitializeComponent();
-            SetListItems(LV: Layers);
+
+            SetListItems(LB: Layers);
         }
 
-        private void SetListItems(ListView LV)
+        private void SetListItems(ListBox LB)
         {
-            imageList1.Images.Add(Properties.Resources.NOLAYER);          //OSMLAYERS.none
-            imageList1.Images.Add(Properties.Resources.defaultlayer);     //OSMLAYERS.M
-            imageList1.Images.Add(Properties.Resources.CyclOSM);          //OSMLAYERS.Y
-            imageList1.Images.Add(Properties.Resources.Cyclemap);         //OSMLAYERS.C
-            imageList1.Images.Add(Properties.Resources.Transport_Map);    //OSMLAYERS.T
-            imageList1.Images.Add(Properties.Resources.Tracestrack_Topo); //OSMLAYERS.P
-            imageList1.Images.Add(Properties.Resources.Humanitarian);     //OSMLAYERS.H
-            
-            LV.LargeImageList = imageList1;
-            LV.Items.Clear();
-            ListViewItem[] listitems = new ListViewItem[]
-            {
-                new ListViewItem("", 0),
-                new ListViewItem(OSMLAYERS.M.ToString(), 1),
-                new ListViewItem(OSMLAYERS.Y.ToString(), 2),
-                new ListViewItem(OSMLAYERS.C.ToString(), 3),
-                new ListViewItem(OSMLAYERS.T.ToString(), 4),
-                new ListViewItem(OSMLAYERS.P.ToString(), 5),
-                new ListViewItem(OSMLAYERS.H.ToString(), 6),
-            };
-            LV.Items.AddRange(listitems);
-
+            LAYERDATUM[] layersatums = CreateLayerDatums();
+            LB.DataSource = layersatums;
+            LB.DisplayMember = "NAME";
         }
+
+        private LAYERDATUM[] CreateLayerDatums()
+        {
+            OSMLAYERS[] enumvalues = Enum.GetValues<OSMLAYERS>();
+            List<LAYERDATUM> datums = new (enumvalues.Length);
+            foreach (OSMLAYERS enumvalue in enumvalues)
+            {
+                string longname = enumvalue.Longname();
+                LAYERDATUM datum = new LAYERDATUM(@enum:enumvalue);
+                datums.Add(datum);
+            }
+            Debug.Assert( enumvalues.Length == datums.Count);
+            return [.. datums];
+        }
+
+
 
         public KMLOptions(string kmldocumentName, string linetogroundhtmlcolor, string placemarklablehtmlcolor, decimal linetogroundwidth, decimal iconheightAGL) : this()
         {
@@ -100,7 +100,11 @@ namespace GotoImgLocation
             {
                 OSMZOOM = zoomlevelUD.Value;
                 OSMINCLUDEMARKER = Includemarker.Checked;
-                OSMLAYER = (OSMLAYERS)Layers.SelectedItems[0].Index;
+                LAYERDATUM? selection = (LAYERDATUM?)Layers.SelectedItems[0]; 
+                if(selection != null)
+                    OSMLAYER = selection.ENUM;
+                else
+                    OSMLAYER = OSMLAYERS.M;//default
 
                 Properties.Settings.Default.KMLDOCUMENTNAME = KmldocumentName;
                 Properties.Settings.Default.LINETOGROUNDCOLOR = Linetogroundhtmlcolor;
@@ -122,13 +126,25 @@ namespace GotoImgLocation
             }
         }
 
-        private void listView1_SelectedIndexChanged(object sender, EventArgs e)
+        private void ListView1_SelectedIndexChanged(object sender, EventArgs e)
         {
             if (Layers.SelectedItems.Count > 0)
             {
-                OSMLAYERS layer = (OSMLAYERS)Layers.SelectedItems[0].Index;
-                layerselectionlbl.Text = $"{layer}@{Layers.SelectedItems[0].Index}";
+                LAYERDATUM? selection = (LAYERDATUM?)Layers.SelectedItems[0];
+                if (selection != null)
+                    layerselectionlbl.Text = $"Selected {selection.ENUM}";
             }
+        }
+    }
+
+    internal class LAYERDATUM
+    {
+        public OSMLAYERS ENUM { get; }
+        public string NAME { get; }
+        public LAYERDATUM(OSMLAYERS @enum)//, string longname)
+        {
+            this.ENUM = @enum;
+            this.NAME = @enum.Longname();
         }
     }
 }

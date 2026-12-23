@@ -20,7 +20,7 @@ Y,//CyclOSM - CyclOSM
 C,//Cyclemap - Cycle Map
 T,//Transport Map - Transport Map
 P,//Tracestrack Topo - Tracestrack
-O,//ÖPNVKarte - ÖPNVKarte
+//O,//ÖPNVKarte - ÖPNVKarte
 H,//Humanitarian - Humanitarian
 //N,// = Notes - Enables the Notes overlay (this is as an alternative to adding notes = yes in the URL)
 //D,// = Data - Enables the Data layer overlay

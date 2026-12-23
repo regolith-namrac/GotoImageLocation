@@ -52,7 +52,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Include="KMLCLASSES.cs" />
+    <None Include="KML\KMLCLASSES.cs" />
   </ItemGroup>
 
   <ItemGroup>

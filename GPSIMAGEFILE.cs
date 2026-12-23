@@ -1,4 +1,6 @@
-﻿using MetadataExtractor;
+﻿using GotoImgLocation.KML;
+
+using MetadataExtractor;
 using MetadataExtractor.Formats.Exif;
 
 using File = System.IO.File;

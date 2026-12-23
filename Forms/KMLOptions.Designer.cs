@@ -49,11 +49,11 @@
             button2 = new Button();
             label7 = new Label();
             groupBox2 = new GroupBox();
-            Layers = new ListView();
-            imageList1 = new ImageList(components);
+            Layers = new ListBox();
+            layerselectionlbl = new Label();
             Includemarker = new CheckBox();
             zoomlevelUD = new NumericUpDown();
-            layerselectionlbl = new Label();
+            imageList1 = new ImageList(components);
             label1 = new Label();
             label2 = new Label();
             groupBox1 = new GroupBox();
@@ -257,8 +257,8 @@
             // 
             // groupBox2
             // 
-            groupBox2.Controls.Add(layerselectionlbl);
             groupBox2.Controls.Add(Layers);
+            groupBox2.Controls.Add(layerselectionlbl);
             groupBox2.Controls.Add(Includemarker);
             groupBox2.Controls.Add(zoomlevelUD);
             groupBox2.Controls.Add(label8);
@@ -272,21 +272,21 @@
             // Layers
             // 
             Layers.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-            Layers.Location = new Point(29, 97);
-            Layers.MultiSelect = false;
+            Layers.FormattingEnabled = true;
+            Layers.Location = new Point(29, 113);
             Layers.Name = "Layers";
-            Layers.Size = new Size(359, 281);
-            Layers.SmallImageList = imageList1;
+            Layers.Size = new Size(359, 279);
             Layers.TabIndex = 12;
-            Layers.UseCompatibleStateImageBehavior = false;
-            Layers.View = View.SmallIcon;
-            Layers.SelectedIndexChanged += listView1_SelectedIndexChanged;
+            Layers.SelectedIndexChanged += ListView1_SelectedIndexChanged;
             // 
-            // imageList1
+            // layerselectionlbl
             // 
-            imageList1.ColorDepth = ColorDepth.Depth32Bit;
-            imageList1.ImageSize = new Size(384, 212);
-            imageList1.TransparentColor = Color.Transparent;
+            layerselectionlbl.AutoSize = true;
+            layerselectionlbl.Location = new Point(32, 395);
+            layerselectionlbl.Name = "layerselectionlbl";
+            layerselectionlbl.Size = new Size(59, 25);
+            layerselectionlbl.TabIndex = 13;
+            layerselectionlbl.Text = "label9";
             // 
             // Includemarker
             // 
@@ -309,14 +309,11 @@
             zoomlevelUD.TabIndex = 1;
             zoomlevelUD.Value = new decimal(new int[] { 16, 0, 0, 0 });
             // 
-            // layerselectionlbl
+            // imageList1
             // 
-            layerselectionlbl.AutoSize = true;
-            layerselectionlbl.Location = new Point(32, 395);
-            layerselectionlbl.Name = "layerselectionlbl";
-            layerselectionlbl.Size = new Size(59, 25);
-            layerselectionlbl.TabIndex = 13;
-            layerselectionlbl.Text = "label9";
+            imageList1.ColorDepth = ColorDepth.Depth32Bit;
+            imageList1.ImageSize = new Size(384, 212);
+            imageList1.TransparentColor = Color.Transparent;
             // 
             // KMLOptions
             // 
@@ -366,7 +363,7 @@
         private CheckBox Includemarker;
         private NumericUpDown zoomlevelUD;
         private ImageList imageList1;
-        private ListView Layers;
         private Label layerselectionlbl;
+        private ListBox Layers;
     }
 }
