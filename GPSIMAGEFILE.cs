@@ -3,6 +3,8 @@
 using MetadataExtractor;
 using MetadataExtractor.Formats.Exif;
 
+using System.Diagnostics;
+
 using File = System.IO.File;
 
 namespace GotoImgLocation
@@ -46,12 +48,20 @@ namespace GotoImgLocation
         private static readonly string[] EXIFCONTAINING_EXTENTIONS = [".jpeg", ".jpg", ".png"];
         public GPSIMAGEFILE(string file)
         {
+
             if (file.EndsWithAny(EXIFCONTAINING_EXTENTIONS))//FRED Hopefully those and only those that contain EXIF metadata
             {
                 if (File.Exists(file))
                 {
                     this.SOURCEFILE = file;
-                    METADATA_DIRS = ImageMetadataReader.ReadMetadata(file);
+                    try
+                    {
+                        METADATA_DIRS=ImageMetadataReader.ReadMetadata(file);
+                    }
+                    catch (Exception ex)
+                    {
+                        MessageBox.Show(ex.Message);
+                    }
                     if (METADATA_DIRS != null)
                     {
                         GpsDirectory? GPSdir = (GpsDirectory?)METADATA_DIRS.GettheNamedDir("GPS");
@@ -59,7 +69,14 @@ namespace GotoImgLocation
                         {
                             if (GPSdir.TryGetGeoLocation(out GeoLocation gpslocation))
                             {
-                                GPSLOCATION = gpslocation;
+                                GPSLOCATION=gpslocation;
+                            }
+                            else
+                            {
+                                if (ExifGpsReader.TryGetCoordinates(file, out double latitude, out double longitude))
+                                {
+                                    GPSLOCATION=new(latitude, longitude);
+                                }
                             }
                         }
                         MetadataExtractor.Directory? IFDsection = METADATA_DIRS.GettheNamedDir("Exif SubIFD");
@@ -101,10 +118,23 @@ namespace GotoImgLocation
 
         public static Image RotateAsneeded(string file, EXIF_ORIENTATIONS orientation)
         {
-            Image img = Image.FromFile(file);
-            if (orientation > EXIF_ORIENTATIONS.Horizontal_normal)
+            Image img = Image.FromFile(@"C:\Users\geno\source\repos\GotoImgLocation\EXIF Orientations.png");
+            if (File.Exists(file))
             {
-                img.RotateFlip(orientation);
+                try
+                {
+                    img=Image.FromFile(file);
+                }
+                catch (Exception ex)
+                {
+                    Debug.WriteLine($"trying to rotate the file \"{file}\" resulted in an error {ex.Message}");
+                    return img;
+                }
+
+                if (orientation>EXIF_ORIENTATIONS.Horizontal_normal)
+                {
+                    img.RotateFlip(orientation);
+                }
             }
 
             return img;

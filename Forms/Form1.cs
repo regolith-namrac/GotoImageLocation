@@ -3,6 +3,7 @@ using GotoImgLocation.KML;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Drawing.Imaging;
+using System.Text;
 
 using Directory = System.IO.Directory;
 using File = System.IO.File;
@@ -35,6 +36,7 @@ namespace GotoImgLocation
 
         private const string KMLTEMPPATHNAME = "GotoPlacemark.kml";
         public const string UNTITLEDPHOTO = "Untitled Photo";
+        private const string DATETAKENFORMMATTER = "Taken: {0}";
 
         private double ImgLat { get; set; }
         private double ImgLon { get; set; }
@@ -50,7 +52,7 @@ namespace GotoImgLocation
                 DataFormats.Tiff,
                 DataFormats.UnicodeText,
         ];
-        private string? WorkingImagefile = @"C:\Users\geno\OneDrive\Desktop\Sandia mountains\Meatthepeak.jpg";//"C:\Users\geno\OneDrive\Desktop\Sandia mountains\20250531_113047.jpg";
+        private string? WorkingImagefile = @"C:\Users\geno\Downloads\Sampl GPSimage.jpg";
         //private MetadataExtractor.Directory? GPSdir = null;
 #pragma warning disable IDE0044 // Add readonly modifier
         private COMPASSNEEDLE? CompassNeedle = null;
@@ -261,14 +263,14 @@ namespace GotoImgLocation
             takenLBL.Text = LatLon.Text = "";
             IMGFILE = new(pathname);
             pictureBox1.Image = IMGFILE;
-            if (IMGFILE.WIDTH.HasValue)
-                ImageWidth = IMGFILE.WIDTH.Value;
+            //if (IMGFILE.WIDTH.HasValue)
+                ImageWidth = IMGFILE.WIDTH;
             ImageHeight = IMGFILE.HEIGHT;
             if (IMGFILE.GPSLOCATION.HasValue)
             {
                 ImgLon = IMGFILE.GPSLOCATION.Value.Longitude;
                 ImgLat = IMGFILE.GPSLOCATION.Value.Latitude;
-                LatLon.Text = $"{ImgLon},{ImgLat}";
+                LatLon.Text = $"{ImgLat},{ImgLon}"; 
                 gotocameraLocationBTN.Enabled = true;
                 this.OSM = new OPENSTREETMAPS(IMGFILE.GPSLOCATION);
             }
@@ -277,15 +279,15 @@ namespace GotoImgLocation
                 LatLon.Text = "Image has no GPS metadata (did it come from a SocialMedia post?)";
             }
 
-            string? formater = takenLBL.Tag == null ? "Taken: {0}" : takenLBL.Tag.ToString();
-            if (formater != null && IMGFILE.TAKEN.HasValue)
+            //string? formater = takenLBL.Tag == null ? DATETAKENFORMMATTER : takenLBL.Tag.ToString();
+            if (IMGFILE.TAKEN.HasValue)
             {
                 string datetaken = IMGFILE.TAKEN.Value.ToString();
-                takenLBL.Text = string.Format(format: formater, datetaken);
+                takenLBL.Text = string.Format(DATETAKENFORMMATTER, datetaken);
             }
-            else if (formater != null)
+            else
             {
-                takenLBL.Text = string.Format(formater, "not available");
+                takenLBL.Text = string.Format(DATETAKENFORMMATTER, "not available");
             }
 
             string tooltiptext = IMGFILE.ToToolTipText();
@@ -602,5 +604,82 @@ $@"<Folder id=""{folderid}"">
             viewInGoogleEarthToolStripMenuItem.Enabled = (IMGFILE != null && IMGFILE.GPSLOCATION != null);
         }
     }
+
+
+public static class ExifGpsReader
+    {
+        private const int TagGpsLatitudeRef = 0x0001;
+        private const int TagGpsLatitude = 0x0002;
+        private const int TagGpsLongitudeRef = 0x0003;
+        private const int TagGpsLongitude = 0x0004;
+
+        public static bool TryGetCoordinates(
+            string filePath,
+            out double latitude,
+            out double longitude)
+        {
+            latitude=0;
+            longitude=0;
+            if (File.Exists(filePath))
+            {
+                using Image image = Image.FromFile(filePath);
+                PropertyItem[] items = image.PropertyItems;
+
+                PropertyItem? latRefItem = items.FirstOrDefault(p => p.Id==TagGpsLatitudeRef);
+                PropertyItem? latItem = items.FirstOrDefault(p => p.Id==TagGpsLatitude);
+                PropertyItem? lonRefItem = items.FirstOrDefault(p => p.Id==TagGpsLongitudeRef);
+                PropertyItem? lonItem = items.FirstOrDefault(p => p.Id==TagGpsLongitude);
+
+                if (latRefItem?.Value is null||latItem?.Value is null||
+                    lonRefItem?.Value is null||lonItem?.Value is null)
+                {
+                    return false;
+                }
+
+                string latRef = Encoding.ASCII.GetString(latRefItem.Value).Trim('\0', ' ');
+                string lonRef = Encoding.ASCII.GetString(lonRefItem.Value).Trim('\0', ' ');
+
+                if (!TryDecodeDms(latItem.Value, latRef, "S", out latitude)||
+                    !TryDecodeDms(lonItem.Value, lonRef, "W", out longitude))
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        private static bool TryDecodeDms(
+            byte[] bytes,
+            string hemisphere,
+            string negativeSign,
+            out double decimalDegrees)
+        {
+            decimalDegrees=0;
+            if (bytes.Length<24)
+                return false;
+
+            double degrees = ReadRational(bytes, 0);
+            double minutes = ReadRational(bytes, 8);
+            double seconds = ReadRational(bytes, 16);
+
+            if (double.IsNaN(degrees)||double.IsNaN(minutes)||double.IsNaN(seconds))
+                return false;
+
+            double value = degrees+(minutes/60.0)+(seconds/3600.0);
+            if (string.Equals(hemisphere, negativeSign, StringComparison.OrdinalIgnoreCase))
+                value=-value;
+
+            decimalDegrees=value;
+            return true;
+        }
+
+        private static double ReadRational(byte[] bytes, int offset)
+        {
+            uint numerator = BitConverter.ToUInt32(bytes, offset);
+            uint denominator = BitConverter.ToUInt32(bytes, offset+4);
+            return denominator==0 ? double.NaN : (double)numerator/denominator;
+        }
+    }
+
 }
 
